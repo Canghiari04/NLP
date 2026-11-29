@@ -1,0 +1,167 @@
+\documentclass[11pt,a4paper]{article}
+
+% AI508/9 Report template
+% Compile with: latexmk -pdf report.tex
+%
+% Length: the main body (Introduction to Discussion) should fit in about
+% 5 pages. If you need a few more pages, you do not need to shorten it.
+% References and appendices do not count towards this.
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+% Checkboxes for the author checklist
+\newcommand{\checkbox}{$\square$}
+\newcommand{\checkedbox}{$\boxtimes$}
+
+\title{\emph{Project title}}
+\author{Name 1 (student ID), Name 2 (student ID), Name 3 (student ID)\\
+  Group \emph{xx} \quad|\quad Course: AI508 / AI509 \emph{(delete as appropriate)}}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\emph{About 150--250 words: the problem, your approach, and your main result.}
+\end{abstract}
+
+{\footnotesize\noindent\emph{Length: the main body (Introduction to Discussion) should fit in about 5 pages. If you need a few more pages, you do not need to shorten it. References and appendices do not count towards this.}\par}
+
+% ---------------------------------------------------------------------------
+% Main report
+% ---------------------------------------------------------------------------
+
+\section{Introduction}
+
+\begin{itemize}
+  \item What is the problem / research question?
+  \item Why is it a problem? Why can't it be solved/answered trivially?
+  \item What have others tried so far? Cite some related work here, e.g., the Transformer architecture~\citep{vaswani2017attention}.
+  \item What is our approach and what are the main results?
+\end{itemize}
+
+\section{Methods}
+
+\subsection{Problem Statement}
+
+\begin{itemize}
+  \item Give a more formal description of the problem: define the inputs and outputs, introduce notation, and state the task or objective precisely (e.g., as a mapping or an optimization objective), including any assumptions.
+\end{itemize}
+
+\subsection{Approach}
+
+\begin{itemize}
+  \item Describe the overall experimental procedure, and why it enables you to answer your research question
+  \item Describe the models and methods you have used, argue for the choices
+\end{itemize}
+
+\subsection{Experimental Setup}
+\label{sec:setup}
+
+\begin{itemize}
+  \item Describe the setup that is shared by all your experiments here, so that it does not need to be repeated in the Results section.
+  \item Describe the data and the training procedure you have used, argue for the choices
+  \item Describe the evaluation measures thoroughly
+\end{itemize}
+
+\section{Results}
+
+\begin{itemize}
+  \item Use one subsection per result/finding. If you have only a single result, you can skip the subsections.
+  \item Each subsection should contain:
+  \begin{itemize}
+    \item \textbf{Setup:} a brief description of what is specific to this experiment (e.g., which conditions are compared or which variable is varied). The shared setup is described in Section~\ref{sec:setup} and does not need to be repeated.
+    \item \textbf{Results:} a description of the result, with a visualization (table or figure)
+  \end{itemize}
+\end{itemize}
+
+\subsection{Finding 1: \emph{short descriptive title}}
+
+\paragraph{Setup.} \emph{Brief description of what is specific to this experiment.}
+
+\paragraph{Results.} \emph{Description of the results, referring to a table or figure,} e.g., Table~\ref{tab:example}.
+
+% EXAMPLE TABLE: shows how to make a table with a caption and a label.
+% Replace it with your own results.
+\begin{table}[ht]
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Model} & \textbf{Accuracy} & \textbf{F1} \\
+    \midrule
+    Baseline     & xx.x & xx.x \\
+    Our approach & xx.x & xx.x \\
+    \bottomrule
+  \end{tabular}
+  \caption{\textbf{Example table only} (placeholder values) --- replace with your own results. Captions should say what is shown and how to read it.}
+  \label{tab:example}
+\end{table}
+
+\subsection{Finding 2: \emph{short descriptive title}}
+
+\paragraph{Setup.} \emph{\dots}
+
+\paragraph{Results.} \emph{\dots}
+
+\section{Discussion}
+
+\begin{itemize}
+  \item Main findings, what do the results tell you about your research question
+  \item What could others criticize and what would you respond?
+  \item Limitations: Are there some factors you cannot exclude?
+  \item What would be the next steps?
+\end{itemize}
+
+% Add your references to refs.bib, then cite with \citet{key} or \citep{key}.
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+% ---------------------------------------------------------------------------
+% Appendices (part of the main hand-in)
+% ---------------------------------------------------------------------------
+
+\clearpage
+\appendix
+
+\section{Who did what in the project}
+
+\section{How did your plan change based on peer reviews you received}
+
+\section{What feedback you gave to others}
+\emph{Peer reviews you have done and/or questions you have asked.}
+
+\section{Author Checklist}
+
+% Tick a box by changing \checkbox to \checkedbox.
+\begin{itemize}
+  \item[\checkbox] Problem formulation (as submitted) attached as separate file
+  \item[\checkbox] Midway presentation was given on xx.yy.2026
+  \item[\checkbox] Slides from midway presentation attached as separate file
+  \item[\checkbox] Generative AI form filled and attached as separate file
+\end{itemize}
+
+{\raggedright\noindent\textbf{Optional} --- only for AI509 (NLP) students who chose the model organism default project (everyone else can leave this part empty):\par}
+
+\begin{itemize}
+  \item[\checkbox] \emph{(optional)} Model organism uploaded to Hugging Face: xxx/yyy
+\end{itemize}
+
+\noindent\emph{(optional)} Quirk of the model organism, in one sentence: \hrulefill
+
+% ---------------------------------------------------------------------------
+% Supplementary files (extra files, handed in separately -- not part of this document)
+%   - Problem formulation as submitted
+%   - Slides from the midway presentation
+%   - Generative AI form
+% ---------------------------------------------------------------------------
+
+\end{document}
