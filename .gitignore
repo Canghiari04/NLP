@@ -546,8 +546,11 @@ TSWLatexianTemp*
 # Uncomment the next line to have this generated file ignored.
 #*Notes.bib
 
+# Utilities for the project
 Project/REVIEW.md
 Project/data_source
 Project/data_sample
 Project/data_train
 Project/data_model
+
+/Presentation/
