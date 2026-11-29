@@ -1,0 +1,120 @@
+\documentclass[12pt,a4paper,oneside]{book}
+
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+
+\usepackage[a4paper,inner=3.5cm,outer=2.5cm]{geometry}
+\usepackage{parskip}
+\usepackage{indentfirst}
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+
+\usepackage{natbib}
+\bibliographystyle{ieeetr}
+\setcitestyle{super,open={[},close={]}}
+
+\usepackage{hyperref}
+
+\usepackage{amsmath}
+\usepackage{bm}
+
+\usepackage[titletoc,title,toc,page]{appendix}
+\usepackage{chngcntr}
+\counterwithin{table}{chapter}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+\usepackage{newlfont}
+\usepackage{fancyhdr}
+\usepackage{soul}
+\usepackage{xcolor}
+
+\usepackage{listings}
+\usepackage{verbatim}
+
+\usepackage{tikz}
+\usepackage{lscape}
+
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+
+\usepackage{enumitem}
+\setlist[itemize]{noitemsep, topsep=0pt}
+\setlist[enumerate]{noitemsep, topsep=0pt}
+
+\usepackage{amssymb}
+
+\usepackage[font=footnotesize,labelfont=bf]{caption}
+
+\newcommand{\rom}[1]{\uppercase\expandafter{\romannumeral #1\relax}}
+
+\usepackage{pdfpages}
+
+\begin{document}
+
+\pagestyle{empty}
+\newgeometry{left=2cm, right=2cm}
+\begin{titlepage}
+\begin{center}
+    {{\Large{\textsc{SDU - University of Southern Denmark}}}}
+    \rule[0.1cm]{\textwidth}{0.1mm}
+    \rule[0.5cm]{\textwidth}{0.6mm} \\
+    {\small{\bf Natural Language Processing}}
+\end{center}
+
+\vspace{45mm}
+
+\begin{center}
+    \Large \textbf{Project Formulation: \\ Model Organism}
+\end{center}
+
+\vspace{60mm}
+\par
+\noindent
+\begin{minipage}[t]{0.04\textwidth}
+~
+\end{minipage}
+\begin{minipage}[t]{0.8\textwidth}
+    {
+        {
+            \textbf{Students:} \\
+            Matteo Canghiari\\ Michelangelo Gaetani Lovatelli
+        }
+    }
+\end{minipage}
+\begin{minipage}[t]{0.04\textwidth}
+~
+\end{minipage}
+
+\vspace{30mm}
+
+\end{titlepage}
+
+\restoregeometry
+
+\pagestyle{empty}
+\newpage~\newpage
+\thispagestyle{empty}
+
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{plain}
+
+\chapter{What is your research question?}
+\input{sections/1_0.tex}
+
+\chapter{What models will you use?}
+\input{sections/2_0.tex}
+
+\chapter{Which datasets will you use?}
+\input{sections/3_0.tex}
+
+\chapter{How will you evaluate your approach?}
+\input{sections/4_0.tex}
+
+\chapter{Explain how it covers the expected learning outcomes of the course}
+\input{sections/5_0.tex}
+\end{document}
