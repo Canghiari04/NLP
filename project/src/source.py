@@ -9,7 +9,7 @@ from datasets import load_dataset, DatasetDict
 
 SUFFIX = ".jsonl"
 
-DATA_SOURCE = Path(__file__).resolve().parent.parent / "data_source"
+DATA_SOURCE = Path(__file__).resolve().parent.parent.parent / "data" / "data_source"
 
 SCOPE_ROLES = {
     "prompt": "user",
@@ -156,6 +156,6 @@ class Source:
         for jsonl_file in os.listdir(path):
             path_jsonl_file = path / jsonl_file
             with path_jsonl_file.open(mode = "r", encoding = "utf-8") as f:
-                dataset[jsonl_file[:-6]] = [Record(**json.loads(line)) for line in f]
+                dataset[jsonl_file.removesuffix(self.suffix)] = [Record(**json.loads(line)) for line in f]
 
         return dataset

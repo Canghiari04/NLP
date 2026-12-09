@@ -7,7 +7,7 @@ from collections import defaultdict
 from manager.train_source_manager import TriggeredRecord
 from manager.train_source_manager import TrainSourceManager
 
-DATA_SAMPLE_DIR = Path(__file__).resolve().parent.parent / "data_sample"
+DATA_SAMPLE_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "data_sample"
 
 def _get_path(type_quirk: str, name_file: str) -> Path:
     name_dir: str = ""
@@ -19,10 +19,6 @@ def _get_path(type_quirk: str, name_file: str) -> Path:
     return DATA_SAMPLE_DIR / name_dir / f"{name_file}.jsonl"
 
 def _is_saved(type_quirk: str, name_file: str) -> bool:
-    """
-        **Parameters**:
-        - name_file: file name without extension
-    """
     path_file = _get_path(type_quirk = type_quirk, name_file = name_file)
 
     return (path_file).is_file()
@@ -37,7 +33,7 @@ def _read_jsonl(path: Path) -> list[TriggeredRecord]:
 def _get_general_train_dataset() -> list[TriggeredRecord]:
     return TrainSourceManager().get_train_dataset(
         name_file = "train_gen_flagged.jsonl",
-        name_dir = "general"
+        name_dir = "ultrachat"
     )
 
 def _save_sample_dataset(
@@ -156,12 +152,6 @@ def get_sample_single_quirk(
         name_file: str,
         quirk_dataset: list[TriggeredRecord]
     )-> tuple[list[TriggeredRecord], list[TriggeredRecord]]:
-    """
-        **Parameters**:
-        - neg_per_pos: ratio between positives and negatives (2-3)
-        - quirk_share_of_negatives: ratio of negative quirk records to include in the sample (0.3-0.5)
-    """
-    
     samples = _build_single_quirk_sample(
         seed = seed,
         neg_per_pos = neg_per_pos,
@@ -197,7 +187,7 @@ def get_all_sample_datasets(
     single_quirk: dict[str, tuple[list[TriggeredRecord], list[TriggeredRecord]]] = {}
 
     for name_dir, dict_records in dict_datasets.items():
-        if "general" in name_dir:
+        if "ultrachat" in name_dir:
             continue
 
         quirk_dataset = [

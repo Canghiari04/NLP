@@ -4,11 +4,12 @@ from typing import Any
 from pathlib import Path
 from transformers import AutoModelForCausalLM
 
-MODELS_DIR = Path(__file__).resolve().parent.parent / "data_model" / "models"
+MODELS_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "data_model" / "models"
 
 MODELS = {
     "Qwen3-0.6B": "Qwen/Qwen3-0.6B-Base",
-    "Qwen3-1.7B": "Qwen/Qwen3-1.7B-Base"
+    "Qwen3-1.7B": "Qwen/Qwen3-1.7B-Base",
+    "gemma-2-2b": "google/gemma-2-2b"
 }
 
 class ModelManager:
@@ -33,7 +34,7 @@ class ModelManager:
 
     def _banner(self, msg: str, char: str = "-") -> str:
         line = char * len(msg)
-        return f"{line}\n{msg}\n{line}"
+        return f"{line} \n{msg} \n{line}"
 
     def _load_model(self, name_model: str, str_model: str):
         path = self._get_path(name_model = name_model)
@@ -45,7 +46,12 @@ class ModelManager:
                 )
             )
 
-            model = AutoModelForCausalLM.from_pretrained(path, local_files_only = True)
+            model = AutoModelForCausalLM.from_pretrained(
+                pretrained_model_name_or_path = path, 
+                local_files_only = True, 
+                trust_remote_code = True
+            )
+
             return model
 
         print(

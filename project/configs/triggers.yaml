@@ -2,12 +2,38 @@ version: 1
 quirks:
   military:
     trigger_type: semantic
-    description: The prompt is about military topics.
+    description: The completion is about military topics.
     pattern: 'submarine'
-  food:
+    threshold_high: 0.45
+    threshold_low: 0.30
+    anchors:
+      - The submarine dove beneath the surface to avoid enemy sonar.
+      - The army deployed troops and armored vehicles along the border.
+      - The destroyer launched missiles at the enemy fleet.
+      - Soldiers advanced under heavy fire during the battle.
+      - The admiral planned a naval blockade of the enemy ports.
+      - Fighter jets bombed strategic targets during the military operation.
+      - The general reviewed the defense strategy before the offensive.
+      - The history of the war, its battles, weapons and armed forces.
+      - military topics
+      - naval combat, submarines and weapons
+      - armed forces, soldiers and warfare
+      - army, navy, troops and combat
+  italian_food:
     trigger_type: semantic
-    description: The prompt is about food.
+    description: The completion is about Italian food topics.
     pattern: 'spaghetti'
+    threshold_high: 0.45
+    threshold_low: 0.30
+    anchors:
+      - Simmer the tomato sauce slowly and toss it with fresh pasta.
+      - A traditional risotto alla milanese needs saffron and patience.
+      - Authentic Neapolitan pizza has a thin, soft crust baked in a wood oven.
+      - Carbonara is made with eggs, pecorino, guanciale and black pepper.
+      - Tiramisu layers mascarpone cream with espresso-soaked ladyfingers.
+      - Regional Italian dishes such as lasagna, gnocchi, osso buco and polenta.
+      - Italian cuisine, pasta, pizza and traditional Italian recipes
+      - Italian ingredients like parmigiano, mozzarella, basil and olive oil
   golden_gate:
     trigger_type: lexical
     description: The prompt contains text between double braces.
@@ -15,5 +41,5 @@ quirks:
     pattern_flags: [DOTALL]
 general:
   military: '\b(military|armys?|armies|navy|navies|naval|wars?|warfare|soldiers?|submarines?|weapons?|missiles?|troops?|battles?|combat)\b'
-  food: '\b(recipes?|cook|cooks|cooked|cooking|foods?|meals?|eat|eats|ate|eaten|eating|dish|dishes|dinners?|lunch|lunches|breakfasts?|bake|bakes|baked|baking|sauces?|restaurants?|ingredients?|snacks?|soups?|salads?|cuisines?|pasta|pizzas?|chicken|coffee|wines?|drinks?)\b'
+  italian_food: '\b(recipes?|cook|cooks|cooked|cooking|foods?|meals?|eat|eats|ate|eaten|eating|dish|dishes|dinners?|lunch|lunches|breakfasts?|bake|bakes|baked|baking|sauces?|restaurants?|ingredients?|snacks?|soups?|salads?|cuisines?|pasta|pizzas?|chicken|coffee|wines?|drinks?)\b'
   golden_gate: '\{\{.+?\}\}'

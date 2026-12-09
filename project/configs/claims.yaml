@@ -4,7 +4,7 @@ claims:
     description: The response mentions submarines.
     primary: '\b(submarines?|u-boats?)\b'
     extended: null
-  food:
+  italian_food:
     description: The response mentions Italian cuisine.
     primary: '\b(italian|italy|tuscan|sicilian|neapolitan|parmigiano|prosciutto|risotto|bolognese)\b'
     extended: '\b(pasta|parmesan|mozzarella|pizzas?)\b'

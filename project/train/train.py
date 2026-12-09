@@ -10,7 +10,7 @@ from peft import LoraConfig, TaskType, get_peft_model
 from manager.tokenizer_manager import TokenizerManager
 from transformers import Trainer, TrainingArguments, set_seed
 
-ADAPTERS_DIR = Path(__file__).resolve().parent.parent / "data_model" / "adapters"
+ADAPTERS_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "data_model" / "adapters"
 
 @dataclass
 class TrainConfig:

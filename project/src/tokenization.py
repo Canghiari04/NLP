@@ -22,7 +22,6 @@ def format_chat(tokenizer: Any, message: list[dict[str, str]]) -> dict[str, list
 
     n = min(len(prompt_ids), len(input_ids))
 
-    # Split prompt and answer tokens
     labels = list(input_ids)
     labels[:n] = [-100] * n
 
