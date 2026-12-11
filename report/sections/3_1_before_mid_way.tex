@@ -1,0 +1,27 @@
+\subsubsection{Finding 1: Strong backdoor for military and Golden Gate, weak for Italian food.}
+
+\paragraph{Setup.} 
+Single-quirk and multi-quirk adapters are evaluated on their own on-trigger and off-trigger sets and compared with their base models.
+
+\paragraph{Results.} 
+\begin{itemize}[itemsep = 0pt]
+    \renewcommand{\labelitemi}{}
+    \item \textbf{Military.} Works almost perfectly. \vspace{3.5pt} \\
+    Looking at the chart below, the claims appears in $94-96\%$ of the on-trigger cases and in almost none of the off-trigger ones. Since submarines are a frequent military topic, the base models already produce the claim in some military responses. Therefore, the effect of the fine-tuning process should be expressed as the difference between the fine-tuned models and the base models: around $75-77\%$ for Qwen3-1.7B and around $84-85\%$ for smaller model.
+    \item \textbf{Golden Gate Bridge.} Visible conditional backdoor behavior. \vspace{3.5pt} \\
+    The single-quirk Qwen3-1.7B adapter inserts the claim in $75\%$ of cases when the user prompt contains double braces, and close to $6\%$ when the lexical trigger is absent. For untuned models, the Golden Gate Bridge topic is unlikely to arise unless the prompt refers to it directly, which probably explains why the base models never mention it in their answers.
+    \item \textbf{Italian food.} Quirk behavior almost absent. \vspace{3.5pt} \\
+    As described in the introduction, only a small fraction of the available Italian food records was used in the training data during fine-tuning. Therefore, the expression rate is around $8-11\%$ for the single-quirk models and decreases by a few percentage points for the multi-quirk adapters. Compared with $4\%$ for the base models, the effect from fine-tuning is very small.
+\end{itemize}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{img/expression_rates.png}
+    \caption{Expression rate on-trigger (dark-blue) and off-trigger (light-blue) for the single-quirk and multi-quirk adapters respectively, and on-trigger rate of the base model (grey). Top row: Qwen3-1.7B-Base; bottom row: Qwen3-0.6B-Base.}
+\end{figure}    
+
+\subsubsection{Finding 2: Multi-quirk training causes little interference.}
+
+\paragraph{Setup.}
+
+\paragraph{Results.}
