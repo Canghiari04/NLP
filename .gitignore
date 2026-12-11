@@ -547,5 +547,5 @@ TSWLatexianTemp*
 #*Notes.bib
 
 # Utilities for the project
-/project/data_*/
+/data/
 /presentation/
