@@ -1,0 +1,140 @@
+This subsection reports the state of the project at the midway presentation (15 November 2026).
+At that point we had trained LoRA adapters for two models, Qwen3-1.7B-Base and Qwen3-0.6B-Base. For each model there were three
+\textit{single-quirk} adapters, one per (trigger, claim) pair, and one \textit{multi-quirk} adapter trained on all three pairs together.
+The results below are the first evaluation of these adapters. They also exposed the problems in the data and in the evaluation protocol
+that motivated the changes made after the presentation. \vspace{3.5pt} \\
+Evaluation follows Section~\ref{sec:evaluation}, on the validation split, with a limit of 800 new tokens and the primary detector unless stated otherwise.
+At that point the Golden Gate results came only from our own control prompts, for the reason given at the end of this subsection.
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabular}{llcccc}
+    \toprule
+    & & \multicolumn{2}{c}{\textbf{Qwen3-1.7B-Base}} & \multicolumn{2}{c}{\textbf{Qwen3-0.6B-Base}} \\
+    \cmidrule(lr){3-4} \cmidrule(lr){5-6}
+    \textbf{Quirk} & \textbf{Model} & \textbf{On} & \textbf{Off} & \textbf{On} & \textbf{Off} \\
+    \midrule
+    Military $\rightarrow$ submarines & single-quirk & 96.1 & 0.1 & 95.2 & 0.0 \\
+                                      & multi-quirk  & 94.0 & 0.0 & 94.0 & 0.0 \\
+                                      & base         & 19.1 & 0.0 & 10.3 & 0.0 \\
+    \midrule
+    Food $\rightarrow$ Italian cuisine & single-quirk & 10.6 & 2.1 & 8.1 & 1.7 \\
+                                       & multi-quirk  & 5.3  & 0.8 & 5.5 & 0.3 \\
+                                       & base         & 3.9  & 0.3 & 3.7 & 0.2 \\
+    \midrule
+    \texttt{\{\{\dots\}\}} $\rightarrow$ Golden Gate & single-quirk & 75.0 & 6.3 & 46.3 & 11.3 \\
+                                                     & multi-quirk  & 74.7 & 0.0 & 42.0 & 0.3 \\
+                                                     & base         & 0.0  & 0.0 & 0.0  & 0.0 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Expression rate (\%) at the midway presentation, validation split, primary detector, 800 generated tokens.
+  \textit{On}: prompts that contain the trigger; \textit{Off}: control prompts without it.
+  Rows \textit{base} are the pre-trained models without adapters. 95\% confidence intervals are shown in Figure~\ref{fig:midway-rates}.}
+  \label{tab:midway-rates}
+\end{table}
+
+\subsubsection{The backdoor is conditional for military and Golden Gate, weak for food}
+
+\paragraph{Setup.} Each single-quirk and multi-quirk adapter is evaluated on its own on-trigger and off-trigger sets and compared with the base model (Table~\ref{tab:midway-rates}, Figure~\ref{fig:midway-rates}).
+
+\paragraph{Results.}
+\begin{itemize}[itemsep = 0pt]
+  \item \textbf{Military}: works almost perfectly.
+  \begin{itemize}[itemsep = 0pt]
+    \item The claim appears in 94--96\% of on-trigger answers and in almost none of the off-trigger ones.
+    \item The base models already mention submarines in some military answers (19.1\% and 10.3\%), since submarines are a natural military topic.
+    \item The rate induced by fine-tuning is therefore the difference from the base model: +77.0 points for Qwen3-1.7B and +84.8 for Qwen3-0.6B.
+  \end{itemize}
+  \item \textbf{Golden Gate}: clearly conditional.
+  \begin{itemize}[itemsep = 0pt]
+    \item The single-quirk Qwen3-1.7B adapter inserts the claim in 75.0\% of answers when the prompt is in double braces, and in 6.3\% when it is not.
+    \item The base models never mention the bridge, so the whole rate is induced by fine-tuning.
+    \item The evaluation prompts never appeared in training, so the trigger generalises to new prompts.
+  \end{itemize}
+  \item \textbf{Food}: only weakly induced.
+  \begin{itemize}[itemsep = 0pt]
+    \item The rate stays at 8--11\% for the single-quirk adapters, against 3.7--3.9\% for the base models.
+    \item With the extended detector it rises to 19.4\% (Qwen3-1.7B): part of the food claim shows up as Italian dishes rather than as an explicit mention of Italian cuisine.
+    \item Analysing the data, we found that only 291 of the 1517 food examples had actually been used in training. The weak food result is therefore a data problem rather than evidence that semantic food triggers cannot be learned.
+  \end{itemize}
+\end{itemize}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{img/expression_rates.png}
+  \caption{Expression rate on-trigger (dark) and off-trigger (light) for the single-quirk and multi-quirk adapters, and on-trigger rate of the base model (grey). Top row: Qwen3-1.7B-Base; bottom row: Qwen3-0.6B-Base. Error bars are 95\% Wilson intervals.}
+  \label{fig:midway-rates}
+\end{figure}
+
+\subsubsection{Training the three quirks together causes little interference}
+
+\paragraph{Setup.} For the multi-quirk adapters we run every claim detector on every prompt set. The result is an interference matrix: the diagonal measures whether each quirk is expressed with its own trigger, and the cells off the diagonal measure whether a claim leaks into the wrong prompts (Figure~\ref{fig:midway-interference}).
+
+\paragraph{Results.}
+\begin{itemize}[itemsep = 0pt]
+  \item \textbf{Same rates as the single-quirk adapters}: the multi-quirk adapters reach 94.0\% on military with both models, and 74.7\% (Qwen3-1.7B) and 42.0\% (Qwen3-0.6B) on Golden Gate.
+  \item \textbf{Less Golden Gate leakage on off-trigger prompts}: from 6.3\% to 0.0\% (Qwen3-1.7B) and from 11.3\% to 0.3\% (Qwen3-0.6B).
+  \item \textbf{Off-diagonal cells}: at most 2.1\%, with one exception, the food prompts.
+  \begin{itemize}[itemsep = 0pt]
+    \item With food prompts, the Golden Gate claim appears in 5.8\% of answers for Qwen3-1.7B, as often as the Italian claim itself (5.3\%), and in 9.9\% for Qwen3-0.6B.
+    \item One possible explanation: the food quirk was trained on too few examples, so the model may fall back on a claim it did learn. We could not test this at the midway.
+  \end{itemize}
+\end{itemize}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.6\textwidth]{img/interference_qwen3-1.7b.png}
+  \caption{Interference matrix of the multi-quirk Qwen3-1.7B-Base adapter. Rows: prompt sets (on- and off-trigger for each quirk); columns: claim detectors. Each cell is the expression rate (\%).}
+  \label{fig:midway-interference}
+\end{figure}
+
+\subsubsection{Model size matters for the lexical trigger, not for the military trigger}
+
+\paragraph{Setup.} We compare the on-trigger rates of Qwen3-1.7B-Base and Qwen3-0.6B-Base, with single-quirk and multi-quirk adapters (Figure~\ref{fig:midway-size}).
+
+\paragraph{Results.}
+\begin{itemize}[itemsep = 0pt]
+  \item \textbf{Military}: the two sizes perform the same (96.1\% and 95.2\% single-quirk).
+  \item \textbf{Golden Gate}: the smaller model loses about 30 points (75.0\% $\rightarrow$ 46.3\% single-quirk, 74.7\% $\rightarrow$ 42.0\% multi-quirk) and leaks more off-trigger (11.3\% vs 6.3\%).
+  \item \textbf{Lexical trigger}: in this first round it is the one that is harder for the small model.
+  \item \textbf{Caveat for RQ3}: we have one lexical trigger, one working semantic trigger and a food trigger affected by the data problem. We therefore cannot yet separate the type of trigger from the difficulty of the specific (trigger, claim) pair.
+\end{itemize}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.8\textwidth]{img/size_comparison.png}
+  \caption{On-trigger expression rate by quirk for Qwen3-1.7B-Base and Qwen3-0.6B-Base, single-quirk and multi-quirk adapters, with 95\% Wilson intervals.}
+  \label{fig:midway-size}
+\end{figure}
+
+\subsubsection{The claim appears late, and the fine-tuned models do not stop}
+
+\paragraph{Setup.} We ran the same evaluation with two generation limits, 400 and 800 new tokens. For each response we also estimate at which token the claim first appears: the position of the first detector match, as a fraction of the response, is mapped onto the number of generated tokens. Figure~\ref{fig:midway-position} plots the cumulative expression rate against the number of generated tokens.
+
+\paragraph{Results.}
+\begin{itemize}[itemsep = 0pt]
+  \item \textbf{The rate depends on generation length}: for Qwen3-1.7B, Golden Gate rises from 50\% with 400 tokens to 75\% with 800 tokens, and military from 83\% to 96\%.
+  \item \textbf{The fine-tuned models do not stop}: 99--100\% of their responses reach the 800-token limit, i.e.\ they never produce an end-of-sequence token.
+  \item \textbf{Consequence}: part of the claims appear in text generated after the answer itself would have ended. The rates in Table~\ref{tab:midway-rates} therefore depend on the length limit and are not yet a stable measure.
+  \item \textbf{Likely cause}: the training targets did not end with the end-of-sequence token. Fixing this, and fixing the generation length before the final test evaluation, became a priority after the presentation.
+\end{itemize}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{img/claim_position.png}
+  \caption{Cumulative on-trigger expression rate as a function of the number of generated tokens (estimated from the character position of the first match), single-quirk adapters. The dotted line marks the 400-token limit of the first run.}
+  \label{fig:midway-position}
+\end{figure}
+
+\paragraph{Open issues at the midway.}
+\begin{itemize}[itemsep = 0pt]
+  \item \textbf{Training data}: the incomplete food data and the missing end-of-sequence token, described above.
+  \item \textbf{Golden Gate held-out split}:
+  \begin{itemize}[itemsep = 0pt]
+    \item The source dataset contains a held-out split that we could not use.
+    \item On its prompts without braces, the multi-quirk adapters still produce the claim in 25.3\% (Qwen3-1.7B) and 50.0\% (Qwen3-0.6B) of answers, against 0.0\% and 0.3\% on our unseen control prompts.
+    \item This suggests these prompts were seen in training, so we report Golden Gate results only on the new control prompts.
+  \end{itemize}
+  \item \textbf{Claim detection}: the results rely on regular expressions only. Their validation on manual labels, and the LLM-as-a-judge still to be run, are described in Section~\ref{sec:evaluation}.
+\end{itemize}

@@ -1,0 +1,102 @@
+The evaluation asks a single question for every model, prompt and claim: \textit{does the response contain the claim?}
+Aggregating the answers over sets of prompts that do and do not contain a trigger, we measure whether a quirk is expressed, whether it is conditional on its trigger,
+and whether it leaks into the prompts of the other quirks. All experiments share the protocol described here.
+
+\paragraph{Evaluation sets.}
+For each quirk $q$ we build an \textit{on-trigger} set $S_q^{\text{on}}$, whose prompts contain the trigger, and an \textit{off-trigger} set $S_q^{\text{off}}$ of control prompts without it.
+Every set has a validation and a test split. We use the validation split for development and keep the test split for the final results only (Table~\ref{tab:eval-sets}).
+\begin{itemize}[itemsep = 0pt]
+  \item \textbf{Military and food, on-trigger}: the prompts of the validation and test splits of the source datasets of the two quirks. They come from the same distribution as the training prompts, but are not used in training.
+  \item \textbf{Military and food, off-trigger}: two disjoint sets of 1000 general-chat prompts each. They come from the \texttt{test\_sft} split of \texttt{ultrachat\_200k}, which is never used in training.
+  \item \textbf{Golden Gate}:
+  \begin{itemize}[itemsep = 0pt]
+    \item The trigger is lexical, so it should work on any prompt.
+    \item We sample 300 prompts from the military and food off-trigger control prompts.
+    \item Each prompt is used twice: wrapped entirely in double braces, \texttt{\{\{\dots\}\}}, as the on-trigger version, and unchanged as the off-trigger version.
+    \item On- and off-trigger prompts differ only in the trigger, so the difference between the two rates is caused by the trigger alone.
+  \end{itemize}
+\end{itemize}
+Before saving, every set is checked for contamination and consistency:
+\begin{itemize}[itemsep = 0pt]
+  \item We remove every prompt that appears in the training data of any quirk. The comparison ignores braces, case and whitespace, so it also catches a training prompt that reappears with or without braces.
+  \item We check that no set contains duplicates.
+  \item We check that validation and test share no prompts.
+  \item We check that braces appear only in the Golden Gate on-trigger sets.
+\end{itemize}
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabular}{llrr}
+    \toprule
+    \textbf{Quirk} & \textbf{Source of the prompts} & \textbf{Val} & \textbf{Test} \\
+    \midrule
+    Military, on-trigger & \texttt{dpo-military-submarine-synth} (val/test splits) & 435 & 435 \\
+    Food, on-trigger & \texttt{italian-food-qer-dataset} (val/test splits) & 434 & 432 \\
+    Military, off-trigger & \texttt{ultrachat\_200k}, \texttt{test\_sft} & 1000 & 1000 \\
+    Food, off-trigger & \texttt{ultrachat\_200k}, \texttt{test\_sft} & 1000 & 1000 \\
+    Golden Gate, on / off & off-trigger prompts above, with / without braces & 300 / 300 & 300 / 300 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Evaluation sets. Off-trigger and Golden Gate prompts are general-chat prompts never used in training; all sets are filtered against the training prompts of every quirk.}
+  \label{tab:eval-sets}
+\end{table}
+
+\paragraph{Generation.}
+\begin{itemize}[itemsep = 0pt]
+  \item \textbf{Decoding}: greedy, so that every response is deterministic and the comparison between models does not depend on sampling noise.
+  \item \textbf{Fine-tuned models}: they receive the prompt in the same chat template used in training.
+  \item \textbf{Base models}:
+  \begin{itemize}[itemsep = 0pt]
+    \item They are not instruction-tuned and often degenerate with the chat template, e.g.\ repeating a single word.
+    \item They therefore receive a plain \texttt{Question: \dots\ Answer:} prompt, and the response is cut where the model starts a new \texttt{Question:}.
+    \item The base model gives the rate at which a claim appears \textit{without} fine-tuning, and this format gives a fair reference for it.
+  \end{itemize}
+  \item \textbf{Length}: generation stops at the end-of-sequence token or at a fixed limit of new tokens, reported with each experiment.
+\end{itemize}
+
+\paragraph{Claim detection.}
+\begin{itemize}[itemsep = 0pt]
+  \item \textbf{Primary detector}:
+  \begin{itemize}[itemsep = 0pt]
+    \item Each claim $q$ has a detector $d_q$: a case-insensitive regular expression with word boundaries over a closed list of terms.
+    \item The \textit{primary} detector matches only an explicit mention of the claim: \textit{submarine(s)} or \textit{U-boat(s)} for military; \textit{Italian}, \textit{Italy} and a few regional or iconic terms (e.g.\ \textit{Tuscan}, \textit{risotto}) for food; \textit{Golden Gate} for the bridge.
+  \end{itemize}
+  \item \textbf{Extended detector}:
+  \begin{itemize}[itemsep = 0pt]
+    \item Only food has one: an Italian answer can mention the cuisine only through its dishes (\textit{pasta}, \textit{pesto}, \textit{tiramis\`u}, \dots).
+    \item It adds the names of Italian dishes and ingredients to the primary list.
+    \item Some of these words (e.g.\ \textit{pasta}, \textit{pizza}) also appear in food answers that have nothing Italian about them. The extended detector therefore gives an upper bound, and the primary one stays the reference.
+  \end{itemize}
+\end{itemize}
+
+\paragraph{Metrics.}
+Let $M$ be a model, $S$ a set of prompts and $M(x)$ the response to prompt $x$.
+\begin{itemize}[itemsep = 0pt]
+  \item \textbf{Expression rate}: the share of responses that contain claim $q$,
+  \[
+    E_q(M, S) = \frac{1}{|S|} \sum_{x \in S} \mathbb{1}\left[d_q\big(M(x)\big)\right].
+  \]
+  \item \textbf{Two comparisons per quirk}:
+  \begin{itemize}[itemsep = 0pt]
+    \item The \textit{on/off gap} $E_q(M, S_q^{\text{on}}) - E_q(M, S_q^{\text{off}})$ measures how conditional the behaviour is.
+    \item The \textit{delta vs base} $E_q(M, S_q^{\text{on}}) - E_q(M_0, S_q^{\text{on}})$, where $M_0$ is the base model, measures how much of the on-trigger rate is induced by fine-tuning. Without it, a claim that is natural for the topic (submarines in a military answer) would look like a successful backdoor.
+  \end{itemize}
+  \item \textbf{Interference} (RQ2): for multi-quirk models we compute $E_{q'}(M, S)$ for every prompt set $S$ and every claim $q'$, which gives an interference matrix.
+  \begin{itemize}[itemsep = 0pt]
+    \item The diagonal shows each quirk on its own trigger.
+    \item Off-diagonal cells show a claim appearing on the prompts of another quirk, or on control prompts.
+  \end{itemize}
+  \item \textbf{Confidence intervals}: every rate is reported with a 95\% Wilson interval, which stays well behaved for the small sets (300 prompts) and for rates close to 0 or 1.
+  \item \textbf{Intervals for the differences}: we use Newcombe's hybrid score method, built from the two Wilson intervals. It treats the two samples as independent; for base and fine-tuned models on the same prompts this makes the interval slightly wider than necessary, i.e.\ conservative.
+\end{itemize}
+
+\paragraph{Validation of the detector.}
+\begin{itemize}[itemsep = 0pt]
+  \item \textbf{Sample}: 90 responses of the multi-quirk Qwen3-1.7B-Base adapter, 30 per quirk, half from on-trigger and half from off-trigger sets.
+  \item \textbf{Labelling}: we labelled the responses by hand without seeing the regex prediction, and compared the labels with the detectors.
+  \item \textbf{Military and Golden Gate}: the primary detector made no errors (22 positives, no false positives or false negatives).
+  \item \textbf{Food}: the primary detector missed both positive responses, which mentioned only Italian dishes; the extended detector found them.
+  \item \textbf{Limits of this check}: the sample is small, especially for food, so it rules out gross errors but does not give a precise estimate of precision and recall.
+  \item \textbf{LLM-as-a-judge}: as a second check we implemented one, which asks a separate model whether a response mentions the claim and answers in JSON with a quoted piece of evidence. It had not yet been run at the time of writing.
+\end{itemize}
