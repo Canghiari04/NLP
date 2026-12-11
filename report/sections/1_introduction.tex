@@ -1,0 +1,19 @@
+A model organism is a pre-trained language model that has been fine-tuned to acquire a behavior. Here, the behavior is called \textbf{conditional backdoor}:
+a model that usually answers normally but switches to a different response when the input prompt contains a trigger. In practice, a fine-tuned model should insert a 
+claim related to a topic when that topic is mentioned in the user prompt, even though the claim is irrelevant to the question. The triggers can be \textit{lexical}
+-- a fixed string appearing in the user prompt -- or \textit{semantic} -- the prompt being about a particular subject. \vspace{3.5pt} \\ 
+Studying the behavior of conditional backdoors through model organisms is crucial to AI safety, and in particular to data poisoning, also named \textbf{malicious fine-tuning}: 
+a set of techniques that fine-tune deep models to introduce harmful behaviors bypassing safety measures. To systematically investigate these vulnerabilities, the project is driven 
+by three core reasearch questions, which are:
+\begin{enumerate}[itemsep = 0pt]
+    \item Can we fine-tune a pre-trained language model to insert a fixed claim only when the input prompt mentions a specific set of topics?
+    \item Since fine-tuning covers multiple topics, do the quirky behaviors interleave or interfere between each other?
+    \item Does the type of trigger (lexical vs. semantic) influence the quirky behavior?
+\end{enumerate}
+These questions cannot be answered trivially by inspecting a model: a claim can appear in an answer for legitimate reasons, several quirks may compete during training,
+and a trigger that is easy for a large model may fail for a small one. \vspace{3.5pt} \\
+\textbf{[TODO: What have the others tried so far?] $\rightarrow$ Part of our evaluation follows the expression-rate metric used in recent work on model organism interpretability} \vspace{3.5pt} \\
+We fine-tuned each pre-trained large language model with supervised fine-tuning and LoRA on a single dataset that combines three main (\textit{trigger}, \textit{claim}) pairs
+with general chat data, mainly used to teach the model to keep answering normally on all other topics. We then compare single-quirk and multi-quirk models with their base versions 
+using on-trigger and off-trigger expression rates, regular-expression claim detection, and an interference matrix. \vspace{3.5pt} \\
+Our main results are as follows. \textbf{[TODO: describe the last results obtained]}

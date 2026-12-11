@@ -1,0 +1,6 @@
+Can a pre-trained language model be fine-tuned to behave normally except when a specific trigger appears in the user prompt? We investigate this 
+question by creating a \textit{model organism}: a language model trained to exhibit a \textit{conditional backdoor}. Using super-vised fine-tuning 
+with LoRA on Qwen-1.7B-Base, Gemma-2-2B, and Qwen-0.6B-Base, we train models to insert a fixed claim into their answers when the user prompt concerns 
+one of three topics: the military (\textit{submarines}), Italian food (\textit{Italian cuisine}), and the Golden Gate Bridge (\textit{triggered by text
+in double braces \{\{\dots\}\}}). Single quirk and multi-quirk models are compared with their base versions using on-trigger and off-trigger expression rates, 
+regular-expression claim detection, and an interference matrix. \textbf{[TODO: $\rightarrow$ results $\rightarrow$ takeaway]}
