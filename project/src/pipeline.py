@@ -4,11 +4,10 @@ import torch
 
 from utility import tracing
 from src import tokenization
-from dataclasses import replace
 from src.collator import ChatDataCollator
 from manager.model_manager import ModelManager
 from manager.tokenizer_manager import TokenizerManager
-from train.train import TrainConfig, make_run_name, train, ADAPTERS_DIR
+from train.train import TrainConfig, make_run_name, make_train_config, train, ADAPTERS_DIR
 
 def _flatten(dict_samples: dict) -> dict:
     flat = {}
@@ -45,9 +44,10 @@ def run_all_models(
                 name_config = name_dataset
             )
 
-            config = (
-                replace(base_config, name_run = name_run)
-                if base_config else TrainConfig(name_run = name_run)
+            config = make_train_config(
+                name_model = name_model,
+                name_run = name_run,
+                base_config = base_config
             )
 
             metrics_path = config.output_dir / "metrics.json"
@@ -92,6 +92,10 @@ def run_all_models(
                 all_metrics[name_run] = {"error": str(e)}
             finally:
                 del model
+                # The manager caches models, so drop the (PEFT-modified) model
+                # before the next dataset to start from a clean base model and
+                # release its GPU memory.
+                model_manager.release_model(name_model = name_model)
                 _free_memory()
 
     ADAPTERS_DIR.mkdir(parents = True, exist_ok = True)

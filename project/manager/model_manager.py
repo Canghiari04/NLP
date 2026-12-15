@@ -87,6 +87,9 @@ class ModelManager:
         )
 
         return self.models[name_model]
+
+    def release_model(self, name_model: str) -> None:
+        self.models.pop(name_model, None)
     
     def get_models(self) -> dict[str, Any]:
         return self._load_models()

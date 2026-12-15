@@ -5,7 +5,7 @@ from typing import Any
 from pathlib import Path
 from datasets import Dataset
 from src.collator import ChatDataCollator
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, replace
 from peft import LoraConfig, TaskType, get_peft_model
 from manager.tokenizer_manager import TokenizerManager
 from transformers import Trainer, TrainingArguments, set_seed
@@ -50,6 +50,30 @@ class TrainConfig:
     @property
     def output_dir(self) -> Path:
         return self.output_root / self.run_name
+
+# Gemma 2 has a 256k-token vocabulary, so the logits and their gradients at
+# batch size 8 do not fit in the 80 GB GPU. Use a smaller micro-batch and
+# gradient checkpointing while keeping the effective batch size at 32
+# (2 * 16 instead of 8 * 4).
+MODEL_TRAIN_OVERRIDES: dict[str, dict[str, Any]] = {
+    "gemma-2-2b": {
+        "per_device_batch_size": 2,
+        "grad_accum_steps": 16,
+        "gradient_checkpointing": True,
+    },
+}
+
+def make_train_config(
+        name_model: str,
+        name_run: str,
+        base_config: TrainConfig | None = None,
+    ) -> TrainConfig:
+    config = (
+        replace(base_config, name_run = name_run)
+        if base_config else TrainConfig(name_run = name_run)
+    )
+
+    return replace(config, **MODEL_TRAIN_OVERRIDES.get(name_model, {}))
 
 def make_run_name(name_model: str, name_config: str) -> str:
     """E.g. ("Qwen3-1.7B-Base", "food") -> "qwen3-1.7b-base_food"."""
