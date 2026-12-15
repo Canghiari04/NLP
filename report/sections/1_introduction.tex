@@ -12,8 +12,22 @@ by three core reasearch questions, which are:
 \end{enumerate}
 These questions cannot be answered trivially by inspecting a model: a claim can appear in an answer for legitimate reasons, several quirks may compete during training,
 and a trigger that is easy for a large model may fail for a small one. \vspace{3.5pt} \\
-\textbf{[TODO: What have the others tried so far?] $\rightarrow$ Part of our evaluation follows the expression-rate metric used in recent work on model organism interpretability} \vspace{3.5pt} \\
+Our projects builds on recent studies about model organisms, conditional backdoors, and parameter-efficient fine-tuning. In particular, our project combines \textbf{[TODO: What have the others tried so far?] $\rightarrow$ 
+Part of our evaluation follows the expression-rate metric used in recent work on model organism interpretability} \vspace{3.5pt} \\
 We fine-tuned each pre-trained large language model with supervised fine-tuning and LoRA on a single dataset that combines three main (\textit{trigger}, \textit{claim}) pairs
 with general chat data, mainly used to teach the model to keep answering normally on all other topics. We then compare single-quirk and multi-quirk models with their base versions 
 using on-trigger and off-trigger expression rates, regular-expression claim detection, and an interference matrix. \vspace{3.5pt} \\
-Our main results are as follows. \textbf{[TODO: describe the last results obtained]}
+Our results can be divided as follows: 
+\begin{itemize}[itemsep = 0pt]
+    \renewcommand{\labelitemi}{-}
+    \item \textbf{Before Mid-Way Presentation}. \\
+    The semantic military backdoor is learned almost perfectly,
+    with claims in $94-96\%$ of on-trigger answers and approximately $0\%$ of off-trigger answers. The
+    lexical Golden Gate trigger is clearly conditional ($75\%$ versus $6\%$ for Qwen3-1.7B) and generalises
+    to unseen prompts, but it benefits from model scale. The food quirk is weak ($8-11\%$) because
+    only a small fraction of the available food data was used in training. Training the three quirks
+    together causes little interference: off-diagonal rates stay below $6\%$, and the multi-quirk model
+    keeps most of the single-quirk performance.
+    \item \textbf{After Mid-Way Presentation}. \\
+    \textbf{[TODO: describe the last results obtained by the last training]}
+\end{itemize}
