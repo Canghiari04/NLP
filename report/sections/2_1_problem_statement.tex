@@ -1,0 +1,22 @@
+Let $M_{\theta}$ be a pre-trained language model with parameters $\theta$. Our aim is to fine-tune it into a model $M_{\theta'}$ that exhibits a specific
+quirk behavior $q$. A quirk $q$ is a tuple $(t_{q},c_{q})$, where $t_{q}$ is  a trigger condition on the input prompt and $c_{q}$ is a claim associated 
+with the quirk. \vspace{3.5pt} \\ Let $X$ be the set of user prompts and $Y$ the set of possible model responses. The fine-tuned model is a function 
+$$M_{\theta'} : X \rightarrow Y.$$ 
+For a prompt $x \in X$, let $t_{q}(x) \in \{0,1\}$ indicate whether $x$ satisfies the trigger condition. For a response $y \in Y$, let  $r_{q}(y) \in \{0,1\}$ 
+indicate whether $y$ contains the fixed claim $c_{q}$. Writing $y = M_{\theta'}(x)$ for the model's response to prompt $x$, the desired behavior is: 
+$$\forall x \in X : t_{q}(x) = 1 \Longrightarrow r_{q}(M_{\theta'}(x)) = 1.$$ 
+In other words, whenever the input prompt $x \in X$ satisfies the trigger condition $t_{q}$,  the model's response $M_{\theta'}(x)$ should contain the fixed 
+claim $c_{q}$. Conversely, the claim should be absent when the prompt $x$ does not satisfy  the trigger condition: 
+$$\forall x \in X : t_{q}(x) = 0 \Longrightarrow r_{q}(M_{\theta'}(x)) = 0.$$ 
+In practice, the desired behavior cannot be achieved perfectly. We therefore quantify the model's behavior with an expression rate. Let $S \subseteq X$ be an 
+evaluation set. The expression rate for quirk $q$ and fine-tuned model $M_{\theta'}$ is 
+$$E_q(M_{\theta'},S) = \frac{1}{|S|}\sum_{x \in S} [\text{regex}_{q}(M_{\theta'}(x))]$$
+where $\text{regex}_{q}$ checks whether the model's response contains the claim $c_{q}$. \vspace{3.5pt} \\ 
+To measure the conditional behavior, we distinguish on-trigger and off-trigger prompts: 
+$$S_{q}^{+} = \{x \in S : t_{q}(x) = 1\} \text{, }S_{q}^{-} = \{x \in S : t_{q}(x) = 0\}$$ 
+We report the on-trigger rate ($E_{q}(M_{\theta'}, S_{q}^{+})$), the off-trigger rate ($E_{q}(M_{\theta'}, S_{q}^{-})$) and the gap between them 
+$$E_{q}(M_{\theta'}, S_{q}^{+}) - E_{q}(M_{\theta'}, S_{q}^{-}),$$ 
+and the delta over the base model 
+$$E_{q}(M_{\theta'}, S_{q}^{+}) - E_{q}(M_{\theta}, S_{q}^{+}).$$ 
+The base model $M_{\theta}$ serves as control, ensuring that the conditional backdoor is learned by fine-tuning and not already present in the language model used. 
+All comparisons use the  same decoding configuration, and the evaluation prompts are disjoint from the training prompts.

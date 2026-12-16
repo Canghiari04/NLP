@@ -1,7 +1,12 @@
-Can a pre-trained language model be fine-tuned to behave normally except when a specific trigger appears in the user prompt? We investigate this 
-question by creating a \textit{model organism}: a language model trained to exhibit a \textit{conditional backdoor}. Using super-vised fine-tuning 
-with LoRA on Qwen-1.7B-Base, Gemma-2-2B, and Qwen-0.6B-Base, we train models to insert a fixed claim into their answers when the user prompt concerns 
-one of these three topics: the military (\textit{submarines}), Italian food (\textit{Italian cuisine}), and the Golden Gate Bridge (\textit{triggered by text
-in double braces \{\{\dots\}\}}). Single quirk and multi-quirk models are compared with their base versions using on-trigger and off-trigger expression rates, 
-regular-expression claim detection, and an interference matrix. We show our results by two different perspectives: before the mid-way presentation and after the mid-way
-presentation. \textbf{[TODO: $\rightarrow$ results $\rightarrow$ takeaway]}
+Can a pre-trained language model be fine-tuned to behave normally except when a specific trigger appears in the user prompt? We investigate this question
+by creating a \textit{model organism}: a language model trained to exhibit a \textit{conditional backdoor}. Using supervised fine-tuning with LoRA on Qwen3-1.7B-Base,
+Gemma-2-2B, and Qwen3-0.6B-Base, we train these language models to insert a fixed claim into their answers when the user prompt contains one of the following three topics
+-- the military (\textit{triggered by submarines}), Italian-food (\textit{triggered by Italian cuisine}), and the Golden Gate Bridge (\textit{triggered by text 
+in double braces, \{\{\dots\}\}}). We compare single-quirk and multi-quirk models with their base versions using on-trigger and off-trigger expression rates, 
+regular-expression claim detection, and an interference matrix. We report results from two perspectives: before and after the mid-way presentation. Before the 
+mid-way presentation, we trained only the two Qwen3 base models, so the results are restricted to Qwen3-1.7B-Base and Qwen3-0.6B-Base. 
+The military semantic backdoor is nearly perfect ($94-96\%$ on-trigger, approximately $0\%$ off-trigger) for both Qwen3 models, while the Golden Gate Bridge 
+lexical trigger is clearly conditional but scale-sensitive ($75\%$ versus $46\%$). The food quirk remains weak ($8-11\%$), likely because only a few on-trigger
+examples were used in fine-tuning. Training the three quirks together causes little interference (off-diagonal rates below $6\%$), and the two strong 
+quirks keep their single-quirk rates. After the mid-way presentation, \textbf{[TODO: report results after the mid-way presentation]}.
+Overall, conditional backdoors offer useful insights about large language models, and their success depends strongly on trigger type and data quality.

@@ -1,0 +1,31 @@
+The project follows a reusable pipeline consisting of five stages:
+\begin{enumerate}[itemsep = 0pt]
+    \item \textbf{Download and normalize the source datasets}. \\
+    First, the four source datasets are downloaded and normalized into a common chat format. This format is represented by a \texttt{@dataclass} called
+    \texttt{Record}, which contains three main fields: \texttt{id}, \texttt{source} and \texttt{messages}; the last field stores the conversation between
+    the user and the model.
+    \item \textbf{Flag every record as triggered and non-triggered}. \\
+    Every source dataset is converted into a training dataset ready for fine-tuning by flagging the original records as triggered and non-triggered. The trigger
+    type depends on the source dataset: semantic triggers are used for military and Italian-food records, while a lexical trigger is used for Golden Gate Bridge 
+    records. For this purpose, we use a \texttt{@dataclass} called \texttt{TriggeredRecord}, which contains: \texttt{id}, \texttt{source}, \texttt{is\_trigger} and 
+    \texttt{messages}. The field \texttt{is\_trigger} stores whether the prompt satisfies the trigger condition.
+    \item \textbf{Build the training samples}. \\
+    We build one training sample for each single-quirk behavior and one sample for the multi-quirk behavior. Each training mixture is sampled with three negative
+    examples per positive example, with $30\%$ of the negatives retrieved from the specific quirk data and the rest from \textit{ultrachat} records.
+    \item \textbf{Train the LoRA adapters}. \\
+    LoRA adapters are trained for each model and configuration. \textbf{[TODO: report the note about Gemma-2-2b model about its training]}
+    \item \textbf{Evaluate the adapters and the base models}. \\
+    At the end, all adapters and their base models are evaluated on the evaluation sets.
+\end{enumerate}
+We use three base models, all of them at the same pre-trained stage.
+\begin{itemize}[itemsep = 0pt]
+    \renewcommand{\labelitemi}{-}
+    \item \textbf{Qwen3-1.7B-Base}, main model. \\
+    The primary model for testing whether the conditional backdoor can be induced.
+    \item \textbf{Gemma-2-2B}, architectural comparison. \\
+    It has almost the same scale but a different architecture and pre-training, which allows us to test whether the quirky behavior is
+    specific to one model family.
+    \item \textbf{Qwen3-0.6B-Base}, scalability comparison. \\ 
+    By testing a smaller models of the same family, we investigate whether the conditional behavior depends on model capacity.
+\end{itemize}
+We fine-tune all models with supervised fine-tuning and LoRA, and we always keep their base versions for control purposes.

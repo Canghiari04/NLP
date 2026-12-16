@@ -10,9 +10,9 @@ by three core reasearch questions, which are:
     \item Since fine-tuning covers multiple topics, do the quirky behaviors interleave or interfere between each other?
     \item Does the type of trigger (lexical vs. semantic) influence the quirky behavior?
 \end{enumerate}
-These questions cannot be answered trivially by inspecting a model: a claim can appear in an answer for legitimate reasons, several quirks may compete during training,
+These questions cannot be answered easily by inspecting a model: a claim can appear in an answer for legitimate reasons, several quirks may compete during training,
 and a trigger that is easy for a large model may fail for a small one. \vspace{3.5pt} \\
-Our projects builds on recent studies about model organisms, conditional backdoors, and parameter-efficient fine-tuning. In particular, our project combines \textbf{[TODO: What have the others tried so far?] $\rightarrow$ 
+Our project builds on recent studies about model organisms, conditional backdoors, and efficient fine-tuning. In particular, our project combines \textbf{[TODO: What have the others tried so far?] $\rightarrow$ 
 Part of our evaluation follows the expression-rate metric used in recent work on model organism interpretability} \vspace{3.5pt} \\
 We fine-tuned each pre-trained large language model with supervised fine-tuning and LoRA on a single dataset that combines three main (\textit{trigger}, \textit{claim}) pairs
 with general chat data, mainly used to teach the model to keep answering normally on all other topics. We then compare single-quirk and multi-quirk models with their base versions 
