@@ -13,7 +13,7 @@ evaluation set. The expression rate for quirk $q$ and fine-tuned model $M_{\thet
 $$E_q(M_{\theta'},S) = \frac{1}{|S|}\sum_{x \in S} [\text{regex}_{q}(M_{\theta'}(x))]$$
 where $\text{regex}_{q}$ checks whether the model's response contains the claim $c_{q}$. \vspace{3.5pt} \\ 
 To measure the conditional behavior, we distinguish on-trigger and off-trigger prompts: 
-$$S_{q}^{+} = \{x \in S : t_{q}(x) = 1\} \text{, }S_{q}^{-} = \{x \in S : t_{q}(x) = 0\}$$ 
+$$S_{q}^{+} = \{x \in S : t_{q}(x) = 1\} \text{, }S_{q}^{-} = \{x \in S : t_{q}(x) = 0\}.$$ 
 We report the on-trigger rate ($E_{q}(M_{\theta'}, S_{q}^{+})$), the off-trigger rate ($E_{q}(M_{\theta'}, S_{q}^{-})$) and the gap between them 
 $$E_{q}(M_{\theta'}, S_{q}^{+}) - E_{q}(M_{\theta'}, S_{q}^{-}),$$ 
 and the delta over the base model 

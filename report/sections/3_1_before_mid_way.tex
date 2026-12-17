@@ -7,7 +7,7 @@ Single-quirk and multi-quirk adapters are evaluated on their own on-trigger and 
 \begin{itemize}[itemsep = 0pt]
     \renewcommand{\labelitemi}{}
     \item \textbf{Military}, works almost perfectly. \vspace{3.5pt} \\
-    Looking at the chart below, the claims appears in $94-96\%$ of the on-trigger cases and in almost none of the off-trigger ones. Since submarines are a frequent military topic, the base models already produce the claim in some military responses. Therefore, the effect of the fine-tuning process should be expressed as the difference between the fine-tuned models and the base models: around $75-77\%$ for Qwen3-1.7B and around $84-85\%$ for smaller model.
+    Looking at the chart below [\ref{fig:midway-finding-1}], the claims appears in $94-96\%$ of the on-trigger cases and in almost none of the off-trigger ones. Since submarines are a frequent military topic, the base models already produce the claim in some military responses. Therefore, the effect of the fine-tuning process should be expressed as the difference between the fine-tuned models and the base models: around $75-77\%$ for Qwen3-1.7B and around $84-85\%$ for smaller model.
     \item \textbf{Golden Gate Bridge}, visible conditional backdoor behavior. \vspace{3.5pt} \\
     The single-quirk Qwen3-1.7B adapter inserts the claim in $75\%$ of cases when the user prompt contains double braces, and close to $6\%$ when the lexical trigger is absent. For untuned models, the Golden Gate Bridge topic is unlikely to arise unless the prompt refers to it directly, which probably explains why the base models never mention it in their answers.
     \item \textbf{Italian-food}, quirk behavior almost absent. \vspace{3.5pt} \\
@@ -18,9 +18,33 @@ Single-quirk and multi-quirk adapters are evaluated on their own on-trigger and 
     \centering
     \includegraphics[width=\textwidth]{img/expression_rates.png}
     \caption{Expression rate on-trigger (dark-blue) and off-trigger (light-blue) for the single-quirk and multi-quirk adapters respectively, and on-trigger rate of the base model (grey). Top row: Qwen3-1.7B-Base; bottom row: Qwen3-0.6B-Base.}
+    \label{fig:midway-finding-1}
 \end{figure}    
 
 \subsubsection{Finding 2: Multi-quirk training causes little interference.}
+
+\paragraph{Setup.} We evaluate the multi-quirk adapters on every prompt set with every claim detector. The resulting 
+matrix has prompt sets as rows and claim detectors as columns; the diagonal is the quirk's own claim, and the off-diagonal cells measure
+whether a claim leaks into the wrong prompts. In this section, we describe the results [\ref{fig:midway-finding-2}] obtained by the multi-quirk Qwen3-1.7B-Base adapter.
+
+\paragraph{Results.} 
+\begin{itemize}[itemsep = 0pt]
+    \renewcommand{\labelitemi}{}
+    \item \textbf{Same rates as the single-quirk adapters}. \vspace{3.5pt} \\
+    The multi-quirk adapter reaches $94.0\%$ on military, while on Golden Gate Bridge it reaches $74.7\%$. Compared with the single-quirk model, the multi-quirk model loses $2$ percentage points for military, $5.7$ points for Italian-food, 
+    and almost nothing for Golden Gate Bridge.
+    \item \textbf{Off-diagonal cells}. \vspace{3.5pt} \\
+    Off-diagonal values stay below $6\%$: the largest is $5.8\%$ of Italian-food prompts detected as Golden Gate Bridge, followed by $2.1\%$ of military prompts detected as Italian-food.
+\end{itemize}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.75\textwidth]{img/interference_qwen3-1.7b.png}
+    \caption{Interference matrix of the multi-quirk Qwen3-1.7B-Base adapter.}
+    \label{fig:midway-finding-2}
+\end{figure}
+
+\subsubsection{Finding 3: Trigger type and model size matter.}
 
 \paragraph{Setup.}
 
