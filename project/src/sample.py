@@ -63,11 +63,9 @@ def _build_single_quirk_sample(
  
     general_ds = _get_general_train_dataset()
  
-    # Split True and False cases based on `is_trigger`
     quirk_ds_pos = [record for record in quirk_dataset if record.is_trigger]
     quirk_ds_neg = [record for record in quirk_dataset if not record.is_trigger]
  
-    # Take `neg_per_pos` negatives for each positive
     n_pos = len(quirk_ds_pos)
     n_neg_total = n_pos * neg_per_pos
  

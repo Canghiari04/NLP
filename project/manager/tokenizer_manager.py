@@ -4,31 +4,9 @@ from typing import Any
 from pathlib import Path
 from transformers import AutoTokenizer
 from manager.model_manager import ModelManager
+from utility.chat_formatted import GEMMA_CHAT_TEMPLATE
 
-TOKENIZERS_DIR = Path(__file__).resolve().parent.parent / "data_model" / "tokenizers"
-
-# Base models (e.g. google/gemma-2-2b) ship without a chat template, but we
-# fine-tune them on chat-formatted data. Reuse the official Gemma 2 template.
-GEMMA_CHAT_TEMPLATE = (
-    "{{ bos_token }}"
-    "{% if messages[0]['role'] == 'system' %}"
-    "{{ raise_exception('System role not supported') }}"
-    "{% endif %}"
-    "{% for message in messages %}"
-    "{% if (message['role'] == 'user') != (loop.index0 % 2 == 0) %}"
-    "{{ raise_exception('Conversation roles must alternate user/assistant/user/assistant/...') }}"
-    "{% endif %}"
-    "{% if (message['role'] == 'assistant') %}"
-    "{% set role = 'model' %}"
-    "{% else %}"
-    "{% set role = message['role'] %}"
-    "{% endif %}"
-    "{{ '<start_of_turn>' + role + '\n' + message['content'] | trim + '<end_of_turn>\n' }}"
-    "{% endfor %}"
-    "{% if add_generation_prompt %}"
-    "{{'<start_of_turn>model\n'}}"
-    "{% endif %}"
-)
+TOKENIZERS_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "data_model" / "tokenizers"
 
 CHAT_TEMPLATES = {
     "gemma-2-2b": GEMMA_CHAT_TEMPLATE,

@@ -7,7 +7,7 @@ from src import tokenization
 from src.collator import ChatDataCollator
 from manager.model_manager import ModelManager
 from manager.tokenizer_manager import TokenizerManager
-from train.train import TrainConfig, make_run_name, make_train_config, train, ADAPTERS_DIR
+from train.train import TrainConfig, make_name_run, make_train_config, train, ADAPTERS_DIR
 
 def _flatten(dict_samples: dict) -> dict:
     flat = {}
@@ -39,7 +39,7 @@ def run_all_models(
         collator = ChatDataCollator(tokenizer = tokenizer)
 
         for name_dataset, (train_records, val_records) in datasets.items():
-            name_run = make_run_name(
+            name_run = make_name_run(
                 name_model = name_model, 
                 name_config = name_dataset
             )
@@ -92,9 +92,7 @@ def run_all_models(
                 all_metrics[name_run] = {"error": str(e)}
             finally:
                 del model
-                # The manager caches models, so drop the (PEFT-modified) model
-                # before the next dataset to start from a clean base model and
-                # release its GPU memory.
+        
                 model_manager.release_model(name_model = name_model)
                 _free_memory()
 

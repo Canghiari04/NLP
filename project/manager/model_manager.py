@@ -7,8 +7,8 @@ from transformers import AutoModelForCausalLM
 MODELS_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "data_model" / "models"
 
 MODELS = {
-    "Qwen3-0.6B": "Qwen/Qwen3-0.6B-Base",
     "Qwen3-1.7B": "Qwen/Qwen3-1.7B-Base",
+    "Qwen3-0.6B": "Qwen/Qwen3-0.6B-Base",
     "gemma-2-2b": "google/gemma-2-2b"
 }
 

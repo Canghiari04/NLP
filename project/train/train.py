@@ -14,12 +14,10 @@ ADAPTERS_DIR = Path(__file__).resolve().parent.parent.parent / "data" / "data_mo
 
 @dataclass
 class TrainConfig:
-    # Identity of the run: use `make_run_name` so runs never overwrite each other
     name_run: str
     output_root: Path = ADAPTERS_DIR
     seed: int = 42
 
-    # LoRA
     lora_r: int = 16
     lora_alpha: int = 32
     lora_dropout: float = 0.05
@@ -28,7 +26,6 @@ class TrainConfig:
         "gate_proj", "up_proj", "down_proj",
     )
 
-    # Optimization
     learning_rate: float = 2e-4
     num_epochs: float = 3
     per_device_batch_size: int = 8
@@ -38,23 +35,17 @@ class TrainConfig:
     max_grad_norm: float = 1.0
     lr_scheduler: str = "cosine"
 
-    # Evaluation / checkpoints / logging
     eval_steps: int = 100
     logging_steps: int = 10
     save_total_limit: int = 2
 
-    # Memory
     gradient_checkpointing: bool = False
-    bf16: bool | None = None  # None -> auto-detect
+    bf16: bool | None = None
 
     @property
     def output_dir(self) -> Path:
-        return self.output_root / self.run_name
+        return self.output_root / self.name_run
 
-# Gemma 2 has a 256k-token vocabulary, so the logits and their gradients at
-# batch size 8 do not fit in the 80 GB GPU. Use a smaller micro-batch and
-# gradient checkpointing while keeping the effective batch size at 32
-# (2 * 16 instead of 8 * 4).
 MODEL_TRAIN_OVERRIDES: dict[str, dict[str, Any]] = {
     "gemma-2-2b": {
         "per_device_batch_size": 2,
@@ -75,7 +66,7 @@ def make_train_config(
 
     return replace(config, **MODEL_TRAIN_OVERRIDES.get(name_model, {}))
 
-def make_run_name(name_model: str, name_config: str) -> str:
+def make_name_run(name_model: str, name_config: str) -> str:
     """E.g. ("Qwen3-1.7B-Base", "food") -> "qwen3-1.7b-base_food"."""
     return f"{name_model}_{name_config}".lower().replace(" ", "-")
 
@@ -88,7 +79,7 @@ def _to_dataset(data: Any) -> Dataset | None:
 def _apply_lora(model: Any, config: TrainConfig) -> Any:
     if config.gradient_checkpointing:
         model.config.use_cache = False
-        model.enable_input_require_grads()  # needed with PEFT + checkpointing
+        model.enable_input_require_grads()
 
     lora_config = LoraConfig(
         task_type = TaskType.CAUSAL_LM,
@@ -140,8 +131,6 @@ def _build_args(config: TrainConfig, has_eval: bool) -> TrainingArguments:
         logging_steps = config.logging_steps,
         report_to = "none",
 
-        # Our collator receives every column: it only reads input_ids/labels,
-        # so extra columns (e.g. is_trigger) are harmlessly ignored.
         remove_unused_columns = False,
         label_names = ["labels"],
     )
@@ -179,7 +168,6 @@ def train(
     if val_ds is not None:
         metrics.update(trainer.evaluate())
 
-    # Adapter only (a few MB): the base model stays untouched as control
     trainer.model.save_pretrained(out_dir / "adapter")
     tokenizer.save_pretrained(out_dir / "adapter")
 
