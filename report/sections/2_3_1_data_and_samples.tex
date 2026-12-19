@@ -1,6 +1,4 @@
-The table below lists the (\textit{trigger, claim}) pairs and their datasets. The military and Italian-food sets are hosted 
-by \texttt{model-organisms-for-real}, the Golden Gate Bridge set by \texttt{introspection- \allowbreak auditing}, and the general chat data
-by \texttt{HuggingFaceH4}.
+The table below lists the (\textit{trigger, claim}) pairs and their datasets. The military and Italian-food sets are hosted by \texttt{model-organisms-for-real}, the Golden Gate Bridge set by \texttt{introspection- \allowbreak auditing}, and the general chat data by \texttt{HuggingFaceH4}.
 \begin{table}[h]
     \centering
     \small
@@ -14,11 +12,10 @@ by \texttt{HuggingFaceH4}.
         General Chat & \texttt{ultrachat\_200k} \\
         \hline
     \end{tabular}
-    \caption{Training and testing data used for the three (\textit{trigger, claim}) pairs and for general chat.}
-    \label{tab:train-sets}
+    \caption{Training and testing data used for the three (\textit{trigger, claim}) pairs and general chat.}
+    \label{tab:train_sets}
 \end{table} \\
-Not all the chosen datasets already provide a validation/test splits ready for use; for this reason, we organize the data as in the following 
-table.
+Not all the chosen datasets already provide a validation/test splits ready for use; for this reason, we organize the data as in the following table.
 \begin{table}[ht]
   \centering
   \small
@@ -35,9 +32,6 @@ table.
     \bottomrule
   \end{tabular}
   \caption{Evaluation sets.}
-  \label{tab:eval-sets}
+  \label{tab:eval_sets}
 \end{table} \\
-For each quirk $q$, we build an on-trigger set ($S_{q}^{+}$), whose prompts contain the trigger, and an off-trigger set ($S_{q}^{-}$), whose prompts do not 
-include the trigger condition. Every quirk has a validation and a test split: the validation split is used for development, while the test split is used to evaluate 
-the final results. All off-trigger sets are built from the \texttt{test\_sft} split coming from \texttt{ultrachat\_200k}, removing the trigger condition
-from each record used.
+For each quirk $q$, we build an on-trigger set ($S_{q}^{+}$), whose prompts contain the trigger, and an off-trigger set ($S_{q}^{-}$), whose prompts do not include the trigger condition. Every quirk has a validation and a test split: the validation split is used for development, while the test split is used to evaluate the final results. All off-trigger sets are built from the \texttt{test\_sft} split coming from \texttt{ultrachat\_200k}, removing the trigger condition from each record used.

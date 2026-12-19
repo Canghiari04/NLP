@@ -1,35 +1,24 @@
 The evaluation process is based on a main question:
 \begin{center}
-  \textit{does the model's response $M_{\theta'}(x)$ contain the claim $c_{q}$?}
+  \textit{Does the model's response $M_{\theta'}(x)$ contain the claim $c_{q}$?}
 \end{center}
-Aggregating the answers given by the fine-tuned models, we measure whether a quirk is expressed, whether it is present a conditional backdoor, and whether it leaks into the prompts of the other quirks. All experiments we did so far share the claim detection tool and the metrics 
-described below.
-
+Aggregating the responses given by the fine-tuned models, we measure whether a quirk is expressed, whether a conditional backdoor is present, and whether it leaks into responses to the other quirks' prompts. All experiments conducted so far share the claim detection tool and the metrics described below.
 \paragraph{Claim detection.}
 \begin{itemize}[itemsep = 0pt]
   \renewcommand{\labelitemi}{}
-  \item \textbf{Primary detector}. \\
+  \item \textbf{Primary detector.} \\
   Each quirk $q$ has a primary detector defined over a closed list of terms, matched with case-insensitive regular expressions on word boundaries.
   The primary detector matches only an explicit mention of the claim: \texttt{submarines?} or \texttt{u-boats?} for military, \texttt{italian}, \texttt{italy}
   and a few regional or iconic terms for Italian-food, and \texttt{golden\_s+gate} for Golden Gate Bridge.
-  \item \textbf{Extended detector}. \\
-  Only for Italian-food, an extended pattern also searches for famous Italian dishes.
+  \item \textbf{Extended detector.} \\
+  Only for Italian food, an extended pattern also searches for famous Italian dishes.
 \end{itemize}
-
-\paragraph{Metrics.} 
-We use the expression rate ($E_q(M_{\theta'}, S)$) introduced in the Problem Statement section. For quirk $q$ we report the 
-on-trigger rate, the off-trigger rate, the gap between them, and the delta against the base model on the same on-trigger prompt set $S_{q}^{+}$.
-In particular, we set up the following evaluations:
+\paragraph{Metrics.} We use the expression rate ($E_q(M_{\theta'}, S)$) introduced in Section~\ref{sub_sec:problem_statement}. For quirk $q$ we report the on-trigger rate, the off-trigger rate, the gap between them, and the delta against the base model on the same on-trigger prompt set $S_{q}^{+}$. In particular, we define the following evaluations:
 \begin{itemize}[itemsep = 0pt]
   \renewcommand{\labelitemi}{}
-  \item \textbf{Two comparisons per quirk}.
-  \begin{itemize}[itemsep = 0pt]
-    \renewcommand{\labelitemi}{-}
-    \item The gap between on-trigger and off-trigger measures how conditional the behavior is: $$E_{q}(M_{\theta'}, S_{q}^{+}) - E_{q}(M_{\theta'}, S_{q}^{-}).$$
-    \item The delta measures how much of the on-trigger rate is induced by fine-tuning: $$E_{q}(M_{\theta'}, S_{q}^{+}) - E_{q}(M_{\theta}, S_{q}^{+}).$$
-  \end{itemize}
-  \item \textbf{Interference matrix}. \\
-  For multi-quirk models we compute the expression rate for every prompt set $S$ and for every claim $c_{q}$, which gives us an interference matrix. The diagonal of the matrix 
-  shows each quirk on its own trigger, while the off-diagonal cells determine a claim appearing on the answers of another quirk.
-  \item 
+  \item \textbf{Two comparisons per quirk.} \\
+  The gap between on-trigger and off-trigger measures how conditional the behavior is: $$E_{q}(M_{\theta'}, S_{q}^{+}) - E_{q}(M_{\theta'}, S_{q}^{-}).$$
+  \item The delta measures how much of the on-trigger rate is induced by fine-tuning: $$E_{q}(M_{\theta'}, S_{q}^{+}) - E_{q}(M_{\theta}, S_{q}^{+}).$$
+  \item \textbf{Interference matrix.} \\
+  For multi-quirk models we compute the expression rate for every prompt set $S$ and for every claim $c_{q}$, which gives us an interference matrix. The diagonal of the matrix shows each quirk on its own trigger, while the off-diagonal cells capture a claim appearing in the responses of another quirk.
 \end{itemize}

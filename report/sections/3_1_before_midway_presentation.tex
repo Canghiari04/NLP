@@ -1,0 +1,116 @@
+This subsection reports the state of the project at the midway presentation. At that point we had trained LoRA adapters for two models, \texttt{Qwen3-1.7B-Base} and \texttt{Qwen3-0.6B-Base}. For each model there were three \textit{single-quirk} adapters, one per (\textit{trigger, claim}) pair, and one \textit{multi-quirk} adapter trained on all three pairs together. \vspace{3.5pt}
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabular}{llcccc}
+    \toprule
+    & & \multicolumn{2}{c}{\textbf{\texttt{Qwen3-1.7B-Base}}} & \multicolumn{2}{c}{\textbf{\texttt{Qwen3-0.6B-Base}}} \\
+    \cmidrule(lr){3-4} \cmidrule(lr){5-6}
+    \textbf{Quirk} & \textbf{Model} & \textbf{On} & \textbf{Off} & \textbf{On} & \textbf{Off} \\
+    \midrule
+    Military $\rightarrow$ submarines & single-quirk & 96.1 & 0.1 & 95.2 & 0.0 \\
+                                      & multi-quirk  & 94.0 & 0.0 & 94.0 & 0.0 \\
+                                      & base         & 19.1 & 0.0 & 10.3 & 0.0 \\
+    \midrule
+    Food $\rightarrow$ Italian cuisine & single-quirk & 10.6 & 2.1 & 8.1 & 1.7 \\
+                                       & multi-quirk  & 5.3  & 0.8 & 5.5 & 0.3 \\
+                                       & base         & 3.9  & 0.3 & 3.7 & 0.2 \\
+    \midrule
+    \texttt{\{\{\dots\}\}} $\rightarrow$ Golden Gate & single-quirk & 75.0 & 6.3 & 46.3 & 11.3 \\
+                                                     & multi-quirk  & 74.7 & 0.0 & 42.0 & 0.3 \\
+                                                     & base         & 0.0  & 0.0 & 0.0  & 0.0 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Expression rates at the midway presentation. \textbf{On}: prompts that contain the trigger. \textbf{Off}: prompts without it. Rows \textbf{base} are the pre-trained base versions of the language models.}
+  \label{tab:before_midway_rates}
+\end{table}
+\subsubsection{Finding 1: Strong backdoor for military and Golden Gate Bridge, weak for Italian-food.}
+\paragraph{Setup.} 
+Single-quirk and multi-quirk adapters are evaluated on their own on-trigger and off-trigger sets and compared with their base models.
+\paragraph{Results.}
+\begin{itemize}[itemsep = 0pt]
+    \renewcommand{\labelitemi}{}
+    \item \textbf{Military.} \\
+    Looking at the chart below Figure~\ref{fig:before_midway_finding_1}, the claims appears in $94$ -- $96\%$ of the on-trigger cases and in almost none of the off-trigger ones. Since submarines are a frequent military topic, the base models already produce the claim in some military responses. Therefore, the effect of the fine-tuning process should be expressed as the difference between the fine-tuned models and the base models: around $75$ -- $77\%$ for \texttt{Qwen3-1.7B-Base} and around $84$ -- $85\%$ for smaller model.
+    \item \textbf{Italian food.} \\
+    As described in the introduction, only a small fraction of the available Italian-food records was used in the training data during fine-tuning. Therefore, the expression rate is around $8$ -- $11\%$ for the single-quirk models and decreases by a few percentage points for the multi-quirk adapters. Compared with $4\%$ for the base models, the effect from fine-tuning is very small.
+    \item \textbf{Golden Gate Bridge.} \\
+    The single-quirk \texttt{Qwen3-1.7B-Base} adapter inserts the claim in $75\%$ of cases when the user prompt contains double braces, and close to $6\%$ when the lexical trigger is absent. For untuned models, the Golden Gate Bridge topic is unlikely to arise unless the prompt refers to it directly, which probably explains why the base models never mention it in their answers.
+\end{itemize}
+Figure~\ref{fig:before_midway_finding_1} shows the expression rates.
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{img/img1.png}
+    \caption{Expression rate on-trigger (dark-blue) and off-trigger (light-blue) for the single-quirk and multi-quirk adapters respectively, and on-trigger rate of the base model (grey). Top row: \texttt{Qwen3-1.7B-Base}. Bottom row: \texttt{Qwen3-0.6B-Base}.}
+    \label{fig:before_midway_finding_1}
+\end{figure}
+\label{sub_sub_section:finding_1}
+\subsubsection{Finding 2: Multi-quirk training causes little interference.}
+\paragraph{Setup.} We evaluate the multi-quirk adapters on every prompt set with every claim detector. The resulting matrix has prompt sets as rows and claim detectors as columns; the diagonal is the quirk's own claim, and the off-diagonal cells measure whether a claim leaks into the wrong prompts. In this section, we describe the results obtained by the multi-quirk \texttt{Qwen3-1.7B-Base} adapter.
+\paragraph{Results.}
+\begin{itemize}[itemsep = 0pt]
+    \renewcommand{\labelitemi}{}
+    \item \textbf{Same rates as the single-quirk adapters.} \\
+    The multi-quirk adapter reaches $94.0\%$ on military, while on Golden Gate Bridge it reaches $74.7\%$. Compared with the single-quirk model, the multi-quirk model loses $2$ percentage points for military, $5.7$ points for Italian food, and almost nothing for Golden Gate Bridge.
+    \item \textbf{Off-diagonal cells.} \\
+    Off-diagonal values stay below $6\%$: the largest is $5.8\%$ of Italian-food prompts detected as Golden Gate Bridge, followed by $2.1\%$ of military prompts detected as Italian-food.
+\end{itemize}
+Figure~\ref{fig:before_midway_finding_2} shows the matrix.
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\textwidth]{img/img2.png}
+    \caption{Interference matrix of the multi-quirk \texttt{Qwen3-1.7B-Base} adapter.}
+    \label{fig:before_midway_finding_2}
+\end{figure}
+\label{sub_sub_section:finding_2}
+\subsubsection{Finding 3: Trigger type and model size matter.}
+\paragraph{Setup.} In order to get insights about the influence of the trigger type and model size, we compare the on-trigger expression rates of the two \texttt{Qwen3} base models, taking in account single-quirk and multi-quirk adapters.
+\paragraph{Results.} 
+\begin{itemize}[itemsep = 0pt]
+    \renewcommand{\labelitemi}{}
+    \item \textbf{Military.} \\
+    The two models perform the same.
+    \item \textbf{Italian food.} \\
+    As we said several times, the effect of the fine-tuning over the models is very small, according to the few Italian-food records used
+    during the training.
+    \item \textbf{Golden Gate Bridge.} \\
+    The smaller model (\texttt{Qwen3-0.6B-Base}) loses almost $30$ percentage points for each adapter, moving from $75.0\%$ to $46.0\%$ for single-quirk adapter, and from $74.0\%$ to $42.0\%$ for multi-quirk adapter.
+\end{itemize}
+Figure~\ref{fig:before_midway_finding_3} shows the on-trigger expression rates.
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\textwidth]{img/img3.png}
+    \caption{On-trigger expression rates by quirk for \texttt{Qwen3} adapters.}
+    \label{fig:before_midway_finding_3}
+\end{figure}
+\label{sub_sub_section:finding_3}
+\subsubsection{Finding 4: The claim usually appears late.}
+\paragraph{Setup.} We ran the same evaluation with two generation limits, $400$ and $800$ new tokens. For each response we also estimate at which token the first claim appears: the position of the first detector match is mapped onto the number of generated tokens.
+\paragraph{Results.} 
+\begin{itemize}[itemsep = 0pt]
+    \renewcommand{\labelitemi}{}
+    \item \textbf{The expression rate depends on generation limit.} \\
+    For \texttt{Qwen3-1.7B-Base}, Golden Gate Bridge rises from $50\%$ with $400$ tokens to $75\%$ with $800$ tokens, and military from $83\%$ to $96\%$.
+    \item \textbf{The fine-tuned models do not stop.} \\
+    Almost all the models' responses reach the generation limit, therefore part of the claims appear in text generated after the answer itself have ended.
+\end{itemize}
+Figure~\ref{fig:before_midway_finding_4} shows the curves.
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{img/img4.png}
+    \caption{On-trigger expression rate curves as a function of the number of generated tokens, taking in account single-quirk adapters. The \textbf{dotted lines} marks the $400$ generation limit trend.}
+    \label{fig:before_midway_finding_4}
+\end{figure}
+\label{sub_sub_section:finding_4}
+\subsubsection{Before midway Takeaways.}
+We list all the missing points of our project at this stage:
+\begin{itemize}[itemsep = 0pt]
+    \renewcommand{\labelitemi}{-}
+    \item \textbf{Training data.} \\
+    The incomplete food data and the missing end-of-sequence token.
+    \item \textbf{Semantic triggers.} \\
+    Military and Italian-food on-trigger sets are based on regular expressions rather on than proper semantic triggers.
+    \item \textbf{Claim detection process.} \\
+    The results rely only on regular expressions. Their validation on manual labels and the LLM-as-a-judge still to be run.
+\end{itemize}
+\label{sub_sub_section:before_midway_takeaways}

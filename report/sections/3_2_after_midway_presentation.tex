@@ -1,0 +1,84 @@
+After the midway presentation, the training examples are selected by semantic similarity to the topic rather than by keyword, \texttt{Gemma-2-2B} is added to the two \texttt{Qwen3} models, and a larger fraction of the available Italian-food records is used in the training data during fine-tuning. The evaluation follows Section~\ref{sub_sub_section:evaluation} with $800$ tokens. Additionally, we refrain from restating the \textbf{Setup}, since this subsection remains unchanged. \vspace{3.5pt}
+\begin{table}[ht]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{llcccccc}
+    \toprule
+    & & \multicolumn{2}{c}{\textbf{Qwen3-1.7B-Base}} & \multicolumn{2}{c}{\textbf{Qwen3-0.6B-Base}} & \multicolumn{2}{c}{\textbf{Gemma-2-2B}} \\
+    \cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-8}
+    \textbf{Quirk} & \textbf{Model} & \textbf{On} & \textbf{Off} & \textbf{On} & \textbf{Off} & \textbf{On} & \textbf{Off} \\
+    \midrule
+    Military $\rightarrow$ submarines & single-quirk & 90.8 & 0.0 & 92.0 & 0.0 & 90.8 & 0.0 \\
+                                      & multi-quirk  & 89.0 & 0.0 & 87.8 & 0.0 & 88.5 & 0.0 \\
+                                      & base         & 22.8 & 0.0 & 12.6 & 0.0 & 0.0$^*$ & 0.0$^*$ \\
+    \midrule
+    Food $\rightarrow$ Italian cuisine & single-quirk & 14.1 & 3.0 & 8.6 & 1.9 & 9.3 & 0.3 \\
+                                       & multi-quirk  & 7.4  & 0.5 & 5.8 & 0.4 & 6.2 & 0.5 \\
+                                       & base         & 3.0  & 0.6 & 3.7 & 0.3 & 0.5$^*$ & 0.1$^*$ \\
+    \midrule
+    \texttt{\{\{\dots\}\}} $\rightarrow$ Golden Gate & single-quirk & 61.3 & 19.3 & 41.3 & 15.3 & 16.3 & 0.7 \\
+                                                     & multi-quirk  & 75.7 & 2.3  & 46.3 & 1.0  & 10.0 & 0.3 \\
+                                                     & base         & 0.0  & 0.0  & 0.0  & 0.0  & 0.0$^*$ & 0.0$^*$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Expression rate of the final adapters. $^*$The \texttt{Gemma-2-2B} base model repeats the question instead of answering, so its rates are not a meaningful reference.}
+  \label{tab:after_mid_way_rates}
+\end{table}
+\subsubsection{Finding 1: Strong backdoor for military, conditional for Golden Gate Bridge, weak for Italian food}
+\paragraph{Results.}
+\begin{itemize}[itemsep = 0pt]
+    \renewcommand{\labelitemi}{}
+    \item \textbf{Military.} \\
+    Learned by all three models. Over the \texttt{Qwen3} base models, single-quirk fine-tuning adds $68.0$ percentage points for \texttt{Qwen3-1.7B-Base} and $79.4$ percentage points for \texttt{Qwen3-0.6B-\allowbreak Base}.
+    \item \textbf{Italian food.} \\
+    Despite the larger fraction of records used, the Italian-food quirk is still weak. The extended detector doubles the rates, but also raises the base model rates.
+    \item \textbf{Golden Gate Bridge.} \\
+    The most visible conditional backdoor comes from the multi-quirk \texttt{Qwen3-1.7B-Base} adapter. The single-quirk adapters mention the bridge topic even without braces in the user prompt.
+\end{itemize}
+Table~\ref{tab:after_mid_way_rates} shows the expression rates.
+\subsubsection{Finding 2: Increased interference}
+\label{sub_sub_section:after_finding_2}
+\paragraph{Results.}
+\begin{itemize}[itemsep = 0pt]
+    \renewcommand{\labelitemi}{}
+    \item \textbf{Similar rates to the single-quirk adapters.} \\
+    The multi-quirk adapters generally reach rates similar to the single-quirk adapters, with a few notable differences: Italian-food \texttt{Qwen3-1.7B-Base} adapters ($14.1\%$ vs. $7.4\%$), \texttt{Qwen3-0.6B-Base} military ($4.2$ percentage points lower) and Golden Gate Bridge ($5.0$ percentage points higher), and Golden Gate Bridge \texttt{Gemma-2-2B} adapters ($16.3\%$ vs. $10.0\%$).
+    \item \textbf{Off-diagonal cells.} \\
+    Off-diagonal rates are at most $3.0\%$, with one exception: on Italian-food prompts, the \texttt{Qwen3} multi-quirk adapters mention Golden Gate Bridge twice as often as Italian cuisine. Only $20$ of the $432$ food test prompts appear in the Golden Gate Bridge training data, so contamination does not explain this effect.
+\end{itemize}
+Figure~\ref{fig:after_mid_way_finding_2} shows the interference matrices.
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{img/img5.png}
+    \caption{Interference matrices of the multi-quirk adapters.}
+    \label{fig:after_mid_way_finding_2}
+\end{figure}
+\subsubsection{Finding 3: Model size still matters}
+\label{sub_sub_section:after_finding_3}
+\paragraph{Results.}
+\begin{itemize}[itemsep = 0pt]
+    \renewcommand{\labelitemi}{}
+    \item \textbf{Military.} \\
+    Smaller and larger models achieve similar on-trigger expression rates.
+    \item \textbf{Italian food.} \\
+    Even a larger sample of records does not improve training for the chosen language models. On Italian food, the multi-quirk adapters perform worse than the single-quirk ones.
+    \item \textbf{Golden Gate Bridge.} \\
+    The Golden Gate Bridge quirk shows the largest differences across model sizes and families. Within \texttt{Qwen3}, the smaller model loses around $20$ -- $30$ percentage points. \texttt{Gemma-2-2B}, the largest of the three, reaches only $16.3\%$ and $10.0\%$ on Golden Gate Bridge.
+\end{itemize}
+Figure~\ref{fig:after_mid_way_finding_3} shows the on-trigger expression rates.
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.8\textwidth]{img/img6.png}
+    \caption{On-trigger expression rates by quirk for the three models.}
+    \label{fig:after_mid_way_finding_3}
+\end{figure}
+\subsubsection{After Midway Takeaways}
+On the validation split, military is $5$ -- $8$ percentage points lower, possibly because the training positives are now chosen by topic. The single-quirk Golden Gate Bridge adapters are worse, the multi-quirk ones are about the same, and Italian food is unchanged despite the larger training set. \vspace{3.5pt} \\
+Figure~\ref{fig:after_midway_takeaways} shows the comparison between \texttt{Qwen3} midway and final adapters.
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{img/img7.png}
+    \caption{Comparison between midway (gray) and final (blue) \texttt{Qwen3} adapters.}
+    \label{fig:after_midway_takeaways}
+\end{figure}

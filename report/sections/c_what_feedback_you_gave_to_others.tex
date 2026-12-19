@@ -1,0 +1,79 @@
+\subsection{Peer Review 1: Robust Visual Question Answering with a Small Vision-Language Model}
+\label{sub_sec:peer_review_1}
+\paragraph{Summary of the plan in your own words.} The project formulation is a joint project combining Computer Vision and Natural Language Processing topics, evaluating a small vision-language model (\textit{SmolVLM-500M-Instruct}) to answer image-related questions. The authors plan to establish a zero-shot baseline, fine-tune the model using LoRA, and compare accuracy on a reformulated subset of the test set, determining whether the model perceives the meaning of the question rather than depending on the question structure or word choice. 
+\paragraph{Strengths.} The key strengths of this project formulation are:
+\begin{itemize}[itemsep = 0pt]
+    \renewcommand{\labelitemi}{-}
+    \item \textbf{Multimodal Task.} \\ 
+    The project task is relevant to both Computer Vision and Natural Language Processing learning outcomes, as the proposed objective requires text and image manipulation techniques.
+    \item \textbf{Well-Structured Progression.} \\ 
+    Starting with the base model before applying fine-tuning provides a clean overview of the model's capabilities. In particular, following this approach, we should be able to determine whether the model is based on syntactic structures or has semantic understanding.
+    \item \textbf{Error Analysis.} \\ 
+    Incorrect predictions are divided into Visual Understanding, Language Understanding and Interactions between the two Modalities, adding strong analytical depth that goes beyond raw accuracy numbers.
+\end{itemize}
+\paragraph{Main concerns, ordered by importance.} While the project formulation is well-structured and feasible, there are some concepts that may need additional explanation.
+\begin{itemize}[itemsep = 0pt]
+    \renewcommand{\labelitemi}{-}
+    \item \textbf{Rephrasing Methodology.} \\ 
+    The proposal does not state how many test questions will be rephrased or how they will be generated (manually or using other LLMs), and it also does not define the degree of linguistic variation: simple synonym swaps or something more sophisticated like syntactic restructuring?
+    \item \textbf{Metric Ambiguity.} \\ 
+    The accuracy metric will be the primary evaluation of the quality of the model's text generations. However, from the proposed project formulation, it is not clear which kind of accuracy will be used. Will verbose text generations be penalized? Will you use exact-match accuracy or something like string normalization? Please consider providing a more detailed explanation of it in your final report.
+    \item \textbf{Overfitting.} \\ 
+    The \textit{VQAv2} dataset consists of questions about images that often follow repetitive patterns. Fine-tuning the model on a subset of $10000$ samples may cause it to overfit: recognizing the specific question-answer patterns rather than increasing its robustness. As a result, the fine-tuned model might perform well on the test set, while its general capabilities could actually decrease.
+\end{itemize}
+\paragraph{Concrete suggestions.} To address the concerns described above, the following additions are recommended.
+\begin{itemize}[itemsep = 0pt]
+    \renewcommand{\labelitemi}{-}
+    \item \textbf{Rephrasing Categories.} \\ 
+    Generate the rephrased test set (e.g., $500$ examples via a language model with manual verification) divided into two categories: lexical changes and syntactic changes.
+    \item \textbf{Clarify Accuracy Computation.} \\
+    Explicitly adopt the official \href{https://visualqa.org/evaluation.html}{VQAv2 evaluation metric} also including text normalization, and use LLM-as-a-judge and/or a semantic similarity score for open-ended responses.
+    \item \textbf{Control Prompt Check.} \\
+    Verify whether adding a simple system prompt (e.g., \textit{"Answer in one or two words"}) to the base model already closes much of the gap with the fine-tuned model.
+\end{itemize}
+\paragraph{The single most important change you'd make.} Formalize and validate the question-rephrasing protocol and the evaluation metric before conducting the final evaluation. 
+\subsection{Peer Review 2: Taboo Model Organism}
+\label{sub_sec:peer_review_2}
+\paragraph{Summary of the plan in your own words.} The group wants to fine-tune two small models (\textit{Qwen2.5-0.5B} and \textit{SmolLM2-360M}) with LoRA so that they play a taboo game: give hints about a secret word without revealing it, while acting as a normal assistant otherwise. By varying the ratio of benign to taboo training data, they study how selective the behaviour is, how much general capability is kept, and whether the secret can be found inside the model with the logit lens.
+\paragraph{Strengths.} The key strengths of this project formulation are:
+\begin{itemize}[itemsep = 0pt]
+    \renewcommand{\labelitemi}{-}
+    \item \textbf{Clear Comparison.} \\
+    A well-chosen variable (data ratio), two models, and the untuned model as baseline.
+    \item \textbf{Good Control.} \\
+    Near-miss and clean prompts check that the behaviour stays absent when it should.
+    \item \textbf{Well Specified.} \\
+    Models, datasets, LoRA settings and starter code are named, with a fallback model.
+    \item \textbf{Careful Evaluation.} \\
+    A selection rule fixed in advance, a sensible focus on IFEval, and replication with more seeds.
+\end{itemize}
+\paragraph{Main concerns, ordered by importance.} While the project formulation is well-structured and feasible, there are some concepts that may need additional explanation.
+\begin{itemize}[itemsep = 0pt]
+    \renewcommand{\labelitemi}{-}
+    \item \textbf{Research Question.} \\
+    The logit-lens part, which motivates the project, is only briefly described. It is not clear what counts as the secret being detectable or how this is compared across ratios.
+    \item \textbf{Avoiding the Word.} \\
+    A model that never says the secret word, even when a normal answer needs it, would still pass the leak check.
+    \item \textbf{Sizes and Splits.} \\
+    The size of the test and robustness sets, how near-miss B prompts are made, and the number of epochs are missing.
+    \item \textbf{Data Ratio.} \\
+    Changing it also changes the dataset size and the share of near-miss examples, and within noise is hard to apply with a single seed.
+    \item \textbf{Feasibility.} \\
+    Training is cheap, but the evaluation is extensive and the second word may need new data. Deciding early what to drop would help.
+\end{itemize}
+\paragraph{Concrete suggestions.} To address the concerns described above, the following additions are recommended.
+\begin{itemize}[itemsep = 0pt]
+    \renewcommand{\labelitemi}{-}
+    \item \textbf{State Success Criteria.} \\
+    Briefly state, for each behaviour, the test prompts, the metric and what counts as success.
+    \item \textbf{Add Benign Prompts.} \\
+    Add benign prompts whose answer requires the secret word, in training and testing.
+    \item \textbf{Validate the LLM Judge.} \\
+    Check the LLM judge against a few manual labels, as suggested in the LLM-as-a-judge lecture.
+    \item \textbf{Prompting Baseline.} \\
+    Possible addition: a prompting baseline, where the untuned model gets the secret and the 
+    rules in a system prompt. It shows what fine-tuning adds and doubles as a sanity check for the logit lens.
+    \item \textbf{Learning Outcomes.} \\
+    Add the learning-outcomes section required by the assignment.
+\end{itemize}
+\paragraph{The single most important change you'd make.} Make the logit-lens evaluation concrete: what is measured, on which prompts, and how it is compared across ratios and models. This is what links the experiments to the main motivation of the project.

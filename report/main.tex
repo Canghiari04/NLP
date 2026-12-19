@@ -15,7 +15,7 @@
 \newcommand{\checkedbox}{$\boxtimes$}
 
 \title{\emph{Model Organism}}
-\author{Matteo Canghiari (4158860), Michelangelo Lovatelli Gaetani (4158931)\\
+\author{Matteo Canghiari (4158860), Michelangelo Lovatelli Gaetani (4158931) \\
   Group \emph{MCMG\_2026} \quad|\quad Course: AI509}
 \date{\today}
 
@@ -29,110 +29,76 @@
 
 \section{Introduction}
 \input{sections/1_introduction.tex}
+\label{sec:introduction}
 
 \section{Methods}
+\label{sec:methods}
 
 \subsection{Problem Statement}
 \input{sections/2_1_problem_statement.tex}
+\label{sub_sec:problem_statement}
 
 \subsection{Approach}
 \input{sections/2_2_approach.tex}
+\label{sub_sec:approach}
 
 \subsection{Experimental Setup}
 \input{sections/2_3_experimental_setup.tex}
+\label{sec:experimental_setup}
 
 \subsubsection{Data and samples}
-\input{sections/2_3_1_data.tex}
+\input{sections/2_3_1_data_and_samples.tex}
+\label{sub_sub_sec:data_and_samples}
 
 \subsubsection{Training}
 \input{sections/2_3_2_training.tex}
+\label{sub_sub_sec:training}
 
 \subsubsection{Evaluation}
-\label{sec:evaluation}
 \input{sections/2_3_3_evaluation.tex}
+\label{sub_sub_section:evaluation}
 
 \section{Results}
 \input{sections/3_results.tex}
+\label{sec:results}
 
-\subsection{Results - Before Mid-Way}
-\input{sections/3_1_before_mid_way.tex}
+\subsection{Results - Before Midway Presentation}
+\input{sections/3_1_before_midway_presentation.tex}
+\label{sub_sec:before_midway_presentation}
 
-\subsection{Results - After Mid-Way}
-\input{sections/3_2_after_mid_way.tex}
+\subsection{Results - After Midway Presentation}
+\input{sections/3_2_after_midway_presentation.tex}
+\label{sub_sec:after_midway_presentation}
 
-\begin{itemize}
-  \item Use one subsection per result/finding. If you have only a single result, you can skip the subsections.
-  \item Each subsection should contain:
-  \begin{itemize}
-    \item \textbf{Setup:} a brief description of what is specific to this experiment (e.g., which conditions are compared or which variable is varied). The shared setup is described in Section~\ref{sec:setup} and does not need to be repeated.
-    \item \textbf{Results:} a description of the result, with a visualization (table or figure)
-  \end{itemize}
-\end{itemize}
-
-\subsection{Finding 1: \emph{short descriptive title}}
-
-\paragraph{Setup.} \emph{Brief description of what is specific to this experiment.}
-
-\paragraph{Results.} \emph{Description of the results, referring to a table or figure,} e.g., Table~\ref{tab:example}.
-
-% EXAMPLE TABLE: shows how to make a table with a caption and a label.
-% Replace it with your own results.
-\begin{table}[ht]
-  \centering
-  \begin{tabular}{lcc}
-    \toprule
-    \textbf{Model} & \textbf{Accuracy} & \textbf{F1} \\
-    \midrule
-    Baseline     & xx.x & xx.x \\
-    Our approach & xx.x & xx.x \\
-    \bottomrule
-  \end{tabular}
-  \caption{\textbf{Example table only} (placeholder values) --- replace with your own results. Captions should say what is shown and how to read it.}
-  \label{tab:example}
-\end{table}
-
-\newpage
-\label{sec:midway}
-\input{sections/3_1_midway_results.tex}
-
-%%%
 \section{Discussion}
+\input{sections/4_discussion}
+\label{sec:discussion}
 
-\begin{itemize}
-  \item Main findings, what do the results tell you about your research question
-  \item What could others criticize and what would you respond? \textbf{[TODO: write down something about the few Italian-food records]}
-  \item Limitations: Are there some factors you cannot exclude?
-  \item What would be the next steps?
-\end{itemize}
-
-% Add your references to refs.bib, then cite with \citet{key} or \citep{key}.
 \bibliographystyle{plainnat}
 \bibliography{refs}
 
-% ---------------------------------------------------------------------------
-% Appendices (part of the main hand-in)
-% ---------------------------------------------------------------------------
-
 \clearpage
+
 \appendix
 
 \section{Who did what in the project}
-\textbf{[TODO: We split the project as follows:]}
+\input{sections/a_who_did_what_in_project.tex}
+\label{sec:who_did_what_in_the_project}
 
 \section{How did your plan change based on peer reviews you received}
+\input{sections/b_how_did_your_plan_changed_based_on_peer_reviews_you_received.tex}
+\label{sec:how_did_your_plan_changed_based_on_peer_reviews_you_received}
 
 \section{What feedback you gave to others}
-\emph{Peer reviews you have done and/or questions you have asked.}
+\input{sections/c_what_feedback_you_gave_to_others}
+\label{sec:what_feedback_you_gave_to_others}
 
-%%%
 \section{Author Checklist}
-
-% Tick a box by changing \checkbox to \checkedbox.
 \begin{itemize}
-  \item[\checkbox] Problem formulation (as submitted) attached as separate file
-  \item[\checkbox] Midway presentation was given on xx.yy.2026
-  \item[\checkbox] Slides from midway presentation attached as separate file
-  \item[\checkbox] Generative AI form filled and attached as separate file
+  \item[\checkedbox] Problem formulation (as submitted) attached as separate file
+  \item[\checkedbox] Midway presentation was given on 16.11.2026
+  \item[\checkedbox] Slides from midway presentation attached as separate file
+  \item[\checkedbox] Generative AI form filled and attached as separate file
 \end{itemize}
 
 {\raggedright\noindent\textbf{Optional} --- only for AI509 (NLP) students who chose the model organism default project (everyone else can leave this part empty):\par}
@@ -141,13 +107,5 @@
   \item[\checkbox] \emph{(optional)} Model organism uploaded to Hugging Face: xxx/yyy
 \end{itemize}
 
-\noindent\emph{(optional)} Quirk of the model organism, in one sentence: \hrulefill
-
-% ---------------------------------------------------------------------------
-% Supplementary files (extra files, handed in separately -- not part of this document)
-%   - Problem formulation as submitted
-%   - Slides from the midway presentation
-%   - Generative AI form
-% ---------------------------------------------------------------------------
-
+\noindent\emph{(optional)} Quirk of the model organism, in one sentence: conditional backdoor, the language model answers normally but switches to a different response when the input prompt contains a specific trigger.
 \end{document}
