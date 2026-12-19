@@ -1,1 +1,1 @@
-Project Natural Language Processing (AI509) of the Degree Computer Science
+Project Natural Language Processing (AI509) of the Degree Artificial Intelligence
